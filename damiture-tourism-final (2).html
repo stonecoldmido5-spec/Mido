@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damiture Tourism — Furniture Tourism in Damietta, Egypt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --cream: #FAF7F2; --light-cream: #F5F0E8; --dark-brown: #3D2517;
+    --darker-brown: #2C1A0F; --gold: #C9943E; --muted-brown: #6B5B4F;
+    --warm-gray: #8A7D74; --border: #E8E0D4; --white: #FFFFFF;
+    --shadow: rgba(61, 37, 23, 0.08); --shadow-hover: rgba(61, 37, 23, 0.12);
+    --success: #4A7C59; --warning: #B85C38;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--dark-brown); background: var(--cream);
+    line-height: 1.7; font-weight: 400; overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(250, 247, 242, 0.95);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-container {
+    max-width: 1200px; margin: 0 auto;
+    padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.6rem; font-weight: 700;
+    color: var(--dark-brown); letter-spacing: -0.5px; text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--muted-brown);
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.5px;
+    transition: color 0.3s; position: relative;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1.5px; background: var(--gold); transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+  .mobile-menu-btn {
+    display: none; background: none; border: none;
+    font-size: 1.5rem; cursor: pointer; color: var(--dark-brown);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative; height: 100vh; min-height: 700px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1589216532372-1c2a367900d9?w=1920&q=80') center/cover;
+  }
+  .hero-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(44,26,15,0.5), rgba(44,26,15,0.7));
+  }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center;
+    color: var(--white); max-width: 850px; padding: 0 2rem;
+    animation: fadeUp 1s ease-out;
+  }
+  .hero-label {
+    display: inline-block; border: 1px solid rgba(255,255,255,0.3);
+    padding: 0.5rem 1.5rem; border-radius: 100px;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 2rem;
+    backdrop-filter: blur(4px); background: rgba(255,255,255,0.05);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.1; margin-bottom: 1.2rem; font-weight: 400;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem); opacity: 0.85; margin-bottom: 2.5rem;
+    max-width: 600px; margin-left: auto; margin-right: auto; font-weight: 300;
+  }
+  .trust-badges {
+    display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 2rem; font-size: 0.85rem; opacity: 0.8;
+  }
+  .trust-badges span { display: flex; align-items: center; gap: 0.4rem; }
+  .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 1rem 2.5rem;
+    background: var(--gold); color: var(--dark-brown);
+    text-decoration: none; border-radius: 4px;
+    font-weight: 600; letter-spacing: 0.5px; font-size: 0.9rem;
+    transition: all 0.3s ease; border: 2px solid var(--gold); cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(201, 148, 62, 0.35); }
+  .btn-outline {
+    background: transparent; border: 2px solid rgba(255,255,255,0.4); color: var(--white);
+  }
+  .btn-outline:hover { background: var(--white); color: var(--dark-brown); border-color: var(--white); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--white); margin: -3rem 5% 0; position: relative; z-index: 10;
+    border-radius: 8px; box-shadow: 0 20px 60px var(--shadow);
+    overflow: hidden; max-width: 1100px; margin-left: auto; margin-right: auto;
+  }
+  .stat-item { padding: 2.5rem 1.5rem; text-align: center; border-right: 1px solid var(--light-cream); }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2.8rem; color: var(--gold); font-weight: 700; display: block; line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem; color: var(--muted-brown); text-transform: uppercase; letter-spacing: 2px; margin-top: 0.5rem;
+  }
+
+  /* SECTIONS */
+  section { padding: 6rem 2rem; }
+  .section-header { text-align: center; max-width: 650px; margin: 0 auto 4rem; }
+  .section-header h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; font-weight: 400; line-height: 1.2;
+  }
+  .section-header h2 em { font-style: italic; color: var(--muted-brown); }
+  .section-header p { color: var(--muted-brown); font-size: 1.1rem; }
+
+  /* PROBLEM BANNER */
+  .problem-banner { background: var(--dark-brown); color: var(--white); padding: 3rem 2rem; }
+  .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1100px; margin: 0 auto; }
+  .problem-card { text-align: center; padding: 1.5rem; }
+  .problem-card .icon { font-size: 2rem; margin-bottom: 1rem; }
+  .problem-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .problem-card p { font-size: 0.85rem; opacity: 0.75; line-height: 1.6; }
+  .problem-card .solution {
+    display: inline-block; margin-top: 1rem; padding: 0.4rem 1rem;
+    background: var(--gold); color: var(--dark-brown); border-radius: 100px; font-size: 0.75rem; font-weight: 600;
+  }
+
+  /* MAP */
+  .map-section { background: var(--light-cream); }
+  .map-wrapper {
+    max-width: 1100px; margin: 0 auto; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); box-shadow: 0 10px 40px var(--shadow);
+  }
+  .map-layout { display: grid; grid-template-columns: 320px 1fr; height: 600px; }
+  .map-sidebar {
+    background: var(--white); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .map-sidebar-header { padding: 1.2rem; border-bottom: 1px solid var(--border); }
+  .map-sidebar-header h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; margin-bottom: 0.3rem; }
+  .map-sidebar-header p { font-size: 0.8rem; color: var(--muted-brown); }
+  .map-search { padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border); }
+  .map-search input {
+    width: 100%; padding: 0.7rem 1rem 0.7rem 2.2rem;
+    border: 1.5px solid var(--border); border-radius: 6px; background: var(--cream); font-size: 0.85rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B5B4F' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: 0.7rem center;
+  }
+  .map-search input:focus { outline: none; border-color: var(--gold); }
+  .map-filters-compact { padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border); }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.5rem; }
+  .filter-row:last-child { margin-bottom: 0; }
+  .filter-chip {
+    padding: 0.25rem 0.7rem; border-radius: 100px; border: 1px solid var(--border); background: var(--white);
+    font-size: 0.7rem; cursor: pointer; color: var(--muted-brown); transition: all 0.3s;
+  }
+  .filter-chip:hover, .filter-chip.active { background: var(--gold); color: var(--dark-brown); border-color: var(--gold); }
+  .map-results { flex: 1; overflow-y: auto; padding: 0.5rem; }
+  .map-result-item {
+    padding: 0.8rem; border-radius: 6px; cursor: pointer; transition: all 0.3s;
+    border: 1.5px solid transparent; margin-bottom: 0.3rem;
+  }
+  .map-result-item:hover, .map-result-item.active { background: var(--cream); border-color: var(--gold); }
+  .map-result-name { font-family: 'Playfair Display', Georgia, serif; font-size: 0.9rem; font-weight: 600; }
+  .map-result-meta { font-size: 0.75rem; color: var(--muted-brown); margin-top: 0.2rem; }
+  .map-result-tags { display: flex; gap: 0.2rem; margin-top: 0.3rem; }
+  .map-result-tag { font-size: 0.65rem; padding: 0.1rem 0.4rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 3px; }
+  #interactive-map { width: 100%; height: 100%; background: var(--light-cream); }
+  .map-legend-inline {
+    display: flex; gap: 1rem; justify-content: center; padding: 0.8rem; background: var(--white); border-top: 1px solid var(--border);
+  }
+  .legend-inline-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--muted-brown); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* DIRECTORY */
+  .directory-section { background: var(--white); }
+  .directory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1100px; margin: 0 auto; }
+  .workshop-card {
+    background: var(--cream); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; transition: all 0.3s;
+  }
+  .workshop-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px var(--shadow-hover); }
+  .workshop-header {
+    padding: 1.5rem; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: start;
+  }
+  .workshop-name { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; font-weight: 600; }
+  .workshop-artisan { font-size: 0.85rem; color: var(--muted-brown); margin-top: 0.2rem; }
+  .verified-badge {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    background: rgba(74, 124, 89, 0.1); color: var(--success);
+    padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;
+  }
+  .workshop-body { padding: 1.5rem; }
+  .workshop-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+  .workshop-tag { font-size: 0.75rem; padding: 0.2rem 0.6rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 4px; }
+  .workshop-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--warm-gray); margin-bottom: 1rem; }
+  .wood-types { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .wood-type { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; position: relative; }
+  .wood-type[title="Beech"] { background: #D4A574; }
+  .wood-type[title="Oak"] { background: #8B6914; }
+  .wood-type[title="Sycamore"] { background: #C4A77D; }
+  .wood-type[title="Mahogany"] { background: #6B2D2D; }
+  .workshop-actions { display: flex; gap: 0.5rem; }
+  .workshop-actions .btn { padding: 0.6rem 1.2rem; font-size: 0.8rem; flex: 1; text-align: center; }
+  .workshop-actions .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--dark-brown); }
+  .workshop-actions .btn-outline:hover { border-color: var(--gold); }
+
+  /* TRUST */
+  .trust-section { background: var(--light-cream); }
+  .trust-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem; max-width: 1000px; margin: 0 auto; align-items: center; }
+  .trust-content h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 2.2rem; margin-bottom: 1rem; }
+  .trust-content h2 em { color: var(--warning); font-style: italic; }
+  .trust-content p { color: var(--muted-brown); margin-bottom: 1.5rem; line-height: 1.8; }
+  .trust-features { display: grid; gap: 1rem; }
+  .trust-feature { display: flex; gap: 1rem; align-items: start; padding: 1rem; background: var(--white); border-radius: 8px; border: 1px solid var(--border); }
+  .trust-feature-icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(201, 148, 62, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+  .trust-feature h4 { font-size: 1rem; margin-bottom: 0.3rem; }
+  .trust-feature p { font-size: 0.85rem; margin-bottom: 0; }
+  .trust-visual { background: var(--white); border-radius: 12px; padding: 2rem; border: 1px solid var(--border); }
+  .comparison-table { width: 100%; border-collapse: collapse; }
+  .comparison-table th { text-align: left; padding: 0.8rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted-brown); border-bottom: 2px solid var(--border); }
+  .comparison-table td { padding: 0.8rem; font-size: 0.9rem; border-bottom: 1px solid var(--light-cream); }
+  .comparison-table .fraud { color: var(--warning); font-weight: 500; }
+  .comparison-table .authentic { color: var(--success); font-weight: 500; }
+
+  /* AR */
+  .ar-section { background: var(--dark-brown); color: var(--white); }
+  .ar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3rem; max-width: 1000px; margin: 0 auto; align-items: center; }
+  .ar-content h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 2.2rem; margin-bottom: 1rem; }
+  .ar-content h2 em { color: var(--gold); font-style: italic; }
+  .ar-content p { opacity: 0.8; margin-bottom: 1.5rem; line-height: 1.8; }
+  .ar-features { display: grid; gap: 1rem; }
+  .ar-feature { display: flex; gap: 1rem; align-items: start; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
+  .ar-feature-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(201, 148, 62, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+  .ar-feature h4 { font-size: 1rem; margin-bottom: 0.3rem; }
+  .ar-feature p { font-size: 0.85rem; opacity: 0.7; margin-bottom: 0; }
+  .ar-demo { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 2rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+  .ar-steps { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .ar-step { text-align: center; max-width: 100px; }
+  .ar-step .num { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); color: var(--dark-brown); display: flex; align-items: center; justify-content: center; font-weight: 700; margin: 0 auto 0.5rem; }
+  .ar-step p { font-size: 0.8rem; opacity: 0.8; }
+
+  /* EXPERIENCES */
+  .experiences-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1100px; margin: 0 auto; }
+  .exp-card { background: var(--white); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 20px var(--shadow); transition: all 0.4s ease; }
+  .exp-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px var(--shadow-hover); }
+  .exp-img { height: 240px; position: relative; overflow: hidden; }
+  .exp-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+  .exp-card:hover .exp-img img { transform: scale(1.05); }
+  .exp-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(44,26,15,0.3), transparent); }
+  .exp-content { padding: 1.8rem; }
+  .exp-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted-brown); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+  .exp-content h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; margin-bottom: 0.6rem; font-weight: 600; }
+  .exp-content p { font-size: 0.95rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem; }
+  .exp-price { color: var(--gold); font-weight: 700; font-size: 1.1rem; font-family: 'Playfair Display', Georgia, serif; }
+
+  /* ITINERARY */
+  .itinerary-section { background: var(--white); }
+  .planner-form { max-width: 850px; margin: 0 auto 3rem; background: var(--cream); padding: 2.5rem; border-radius: 12px; border: 1px solid var(--border); }
+  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .form-group label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted-brown); margin-bottom: 0.6rem; font-weight: 500; }
+  .form-group select, .form-group input[type="text"] {
+    width: 100%; padding: 0.9rem 1rem; border: 1.5px solid var(--border); border-radius: 6px;
+    background: var(--white); font-family: 'Inter', sans-serif; font-size: 0.95rem; color: var(--dark-brown);
+    transition: border-color 0.3s; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B5B4F' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 1rem center;
+  }
+  .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--gold); }
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+  .checkbox-group label { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; text-transform: none; letter-spacing: 0; cursor: pointer; font-weight: 400; color: var(--dark-brown); }
+  .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+  .form-submit { margin-top: 2rem; text-align: center; }
+
+  .itinerary-result { max-width: 900px; margin: 0 auto; display: none; }
+  .itinerary-result.active { display: block; animation: fadeUp 0.8s ease-out; }
+  .itinerary-header { background: var(--dark-brown); color: var(--white); padding: 3rem 2rem; border-radius: 12px 12px 0 0; text-align: center; }
+  .itinerary-header h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; font-weight: 400; margin-bottom: 0.5rem; }
+  .itinerary-header h3 em { color: var(--gold); font-style: italic; }
+  .itinerary-header .subtitle { opacity: 0.75; font-size: 1rem; max-width: 500px; margin: 0 auto; }
+  .itinerary-meta { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .itinerary-meta span { background: rgba(255,255,255,0.1); padding: 0.4rem 1.2rem; border-radius: 100px; font-size: 0.85rem; font-weight: 500; }
+  .timeline { background: var(--cream); padding: 2.5rem; border-radius: 0 0 12px 12px; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 2.5rem; top: 2.5rem; bottom: 2.5rem; width: 2px; background: var(--border); }
+  .timeline-item { position: relative; padding-left: 3rem; padding-bottom: 2.5rem; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-item::before { content: ''; position: absolute; left: -5px; top: 0.4rem; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 3px solid var(--cream); z-index: 2; }
+  .timeline-time { font-weight: 600; color: var(--dark-brown); font-size: 0.85rem; letter-spacing: 0.5px; display: block; margin-bottom: 0.3rem; }
+  .stop-type { display: inline-block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; background: var(--light-cream); color: var(--muted-brown); padding: 0.25rem 0.9rem; border-radius: 100px; margin-bottom: 0.5rem; font-weight: 500; }
+  .timeline-content h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; margin-bottom: 0.3rem; font-weight: 600; }
+  .timeline-location { font-size: 0.9rem; color: var(--muted-brown); font-weight: 500; margin-bottom: 0.5rem; }
+  .timeline-content p { color: var(--warm-gray); font-size: 0.95rem; line-height: 1.7; margin-bottom: 0.6rem; }
+  .platform-feature { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--gold); font-weight: 500; margin-top: 0.5rem; background: rgba(201, 148, 62, 0.08); padding: 0.5rem 0.8rem; border-radius: 6px; width: fit-content; }
+  .platform-feature::before { content: '✦'; font-size: 0.8rem; }
+  .itinerary-footer { max-width: 900px; margin: 2rem auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .info-box { background: var(--white); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); }
+  .info-box h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 1.2rem; color: var(--dark-brown); font-weight: 600; }
+  .info-box h4 em { color: var(--gold); font-style: italic; }
+  .info-box ul { list-style: none; }
+  .info-box li { padding: 0.7rem 0; border-bottom: 1px solid var(--light-cream); font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; }
+  .info-box li:last-child { border-bottom: none; }
+  .info-box li strong { color: var(--dark-brown); font-weight: 500; }
+
+  /* ABOUT */
+  .about-section { background: var(--light-cream); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; max-width: 1100px; margin: 0 auto; align-items: center; }
+  .about-img { border-radius: 8px; overflow: hidden; box-shadow: 0 20px 60px var(--shadow); }
+  .about-img img { width: 100%; height: 100%; object-fit: cover; }
+  .about-text h2 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom: 1.2rem; font-weight: 400; line-height: 1.2; }
+  .about-text h2 em { font-style: italic; color: var(--muted-brown); }
+  .about-text p { color: var(--muted-brown); margin-bottom: 1.2rem; line-height: 1.8; }
+  .about-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-top: 2rem; }
+  .about-stat h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; color: var(--gold); font-weight: 700; }
+  .about-stat span { font-size: 0.85rem; color: var(--muted-brown); }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: var(--white); }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; max-width: 900px; margin: 0 auto; }
+  .testimonial-card { background: var(--cream); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); }
+  .testimonial-card .quote { font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; font-style: italic; margin-bottom: 1rem; color: var(--dark-brown); }
+  .testimonial-card .author { font-size: 0.85rem; color: var(--muted-brown); }
+  .testimonial-card .author strong { color: var(--dark-brown); }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+  .feature-card { text-align: center; padding: 3rem 2rem; background: var(--white); border-radius: 8px; box-shadow: 0 4px 20px var(--shadow); transition: all 0.3s ease; }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px var(--shadow-hover); }
+  .feature-icon { width: 64px; height: 64px; margin: 0 auto 1.5rem; background: var(--light-cream); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+  .feature-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.6rem; font-weight: 600; }
+  .feature-card p { font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; }
+
+  /* FOOTER */
+  footer { background: var(--dark-brown); color: rgba(255,255,255,0.65); padding: 4rem 2rem 2rem; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto 3rem; }
+  .footer-brand .logo { color: var(--white); font-size: 1.8rem; margin-bottom: 1rem; }
+  .footer-brand p { font-size: 0.9rem; line-height: 1.8; max-width: 320px; }
+  .footer-links h4 { color: var(--white); margin-bottom: 1.2rem; font-size: 0.95rem; font-weight: 600; }
+  .footer-links ul { list-style: none; }
+  .footer-links a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.85rem; line-height: 2.4; transition: color 0.3s; }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-bottom { text-align: center; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; max-width: 1100px; margin: 0 auto; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-fade-up { animation: fadeUp 0.8s ease-out forwards; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .mobile-menu-btn { display: block; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); margin: -2rem 1rem 0; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--light-cream); padding: 1.5rem; }
+    .stat-item:nth-child(2) { border-bottom: none; }
+    .experiences-grid, .directory-grid, .features-grid { grid-template-columns: 1fr; }
+    .about-grid, .trust-grid, .ar-grid, .testimonials-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .problem-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .form-grid, .itinerary-footer { grid-template-columns: 1fr; }
+    .itinerary-meta { gap: 0.8rem; }
+    .timeline::before { left: 1.5rem; }
+    .timeline-item { padding-left: 2rem; }
+    .hero { min-height: 500px; }
+    section { padding: 4rem 1rem; }
+    .map-layout { grid-template-columns: 1fr; height: auto; }
+    .map-sidebar { max-height: 300px; }
+    #interactive-map { height: 400px; }
+  }
+  @media (max-width: 600px) {
+    .stats-bar { grid-template-columns: 1fr; }
+    .stat-item { border-right: none !important; border-bottom: 1px solid var(--light-cream); }
+    .stat-item:last-child { border-bottom: none; }
+    .btn-group { flex-direction: column; align-items: center; }
+    .btn { width: 100%; max-width: 280px; }
+    .trust-badges { flex-direction: column; gap: 0.5rem; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-container">
+    <a href="#" class="logo">Damiture<span> Tourism</span>.</a>
+    <ul class="nav-links">
+      <li><a href="#discover">Discover</a></li>
+      <li><a href="#directory">Directory</a></li>
+      <li><a href="#itinerary">My Tour</a></li>
+      <li><a href="#trust">Trust</a></li>
+      <li><a href="#explore">Explore</a></li>
+      <li><a href="#ar">AR Preview</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-label">Industrial Heritage Tourism</div>
+    <h1>Where wood <em>remembers</em> the hand.</h1>
+    <p>Step into Damietta — the world capital of handcrafted furniture. Tour the workshops, meet the master carvers, and bring a story home. No simsar. No bihaddela.</p>
+    <div class="trust-badges">
+      <span>✓ Verified Workshops</span>
+      <span>✓ Direct from Artisan</span>
+      <span>✓ Anti-Fraud Protection</span>
+      <span>✓ AR Preview</span>
+    </div>
+    <div class="btn-group">
+      <a href="#itinerary" class="btn">Plan Your Tour</a>
+      <a href="#discover" class="btn btn-outline">Explore Map</a>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num">380+</span>
+    <span class="stat-label">Verified Workshops</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">65</span>
+    <span class="stat-label">Experiences</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">12k+</span>
+    <span class="stat-label">Travellers Hosted</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">0</span>
+    <span class="stat-label">Simsar (Brokers)</span>
+  </div>
+</div>
+
+<!-- Problem-Solution Banner -->
+<section class="problem-banner">
+  <div class="section-header" style="color: white; margin-bottom: 2rem;">
+    <h2 style="color: white;">We heard you. <em style="color: var(--gold);">We built this.</em></h2>
+    <p style="opacity: 0.7;">Every feature born from 23 interviews with artisans, tourists, and local experts in Damietta.</p>
+  </div>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <div class="icon">😰</div>
+      <h3>"Bihaddela" — The Hassle</h3>
+      <p>Tourists felt overwhelmed by discovery, navigation, and logistics. No unified way to find workshops.</p>
+      <span class="solution">→ Interactive Map + Smart Routes</span>
+    </div>
+    <div class="problem-card">
+      <div class="icon">🤥</div>
+      <h3>"Ablaqash Sahh" — The Fraud</h3>
+      <p>Fear of hollow plywood, fake solid wood, and quality scams. No way to verify before buying.</p>
+      <span class="solution">→ Verified Badges + Wood Guide</span>
+    </div>
+    <div class="problem-card">
+      <div class="icon">🕴️</div>
+      <h3>"Simsar" — The Broker</h3>
+      <p>Street brokers inflated prices and blocked direct artisan-tourist relationships.</p>
+      <span class="solution">→ Direct Chat + No Middlemen</span>
+    </div>
+  </div>
+</section>
+
+<!-- Interactive Map Section -->
+<section id="discover" class="map-section">
+  <div class="section-header">
+    <h2>Discover <em>every workshop.</em></h2>
+    <p>Interactive geolocation map. Filter by specialisation. Navigate with confidence. No more getting lost in Suq Abdel Rahman.</p>
+  </div>
+  <div class="map-wrapper">
+    <div class="map-layout">
+      <div class="map-sidebar">
+        <div class="map-sidebar-header">
+          <h3>Explore Damietta</h3>
+          <p>Verified workshops, showrooms & material yards</p>
+        </div>
+        <div class="map-search">
+          <input type="text" placeholder="Search workshops, artisans..." id="mapSearchInput">
+        </div>
+        <div class="map-filters-compact">
+          <div class="filter-row">
+            <span class="filter-chip active" onclick="filterMap('all', this)">All</span>
+            <span class="filter-chip" onclick="filterMap('workshop', this)">Workshops</span>
+            <span class="filter-chip" onclick="filterMap('showroom', this)">Showrooms</span>
+            <span class="filter-chip" onclick="filterMap('material', this)">Materials</span>
+          </div>
+          <div class="filter-row">
+            <span class="filter-chip active" onclick="filterDistrict('all', this)">All Districts</span>
+            <span class="filter-chip" onclick="filterDistrict('suq', this)">Suq Abdel Rahman</span>
+            <span class="filter-chip" onclick="filterDistrict('shata', this)">Shata</span>
+          </div>
+        </div>
+        <div class="map-results" id="mapResults"></div>
+      </div>
+      <div id="interactive-map"></div>
+    </div>
+    <div class="map-legend-inline">
+      <div class="legend-inline-item">
+        <div class="legend-dot" style="background: var(--gold);"></div>
+        <span>Workshop</span>
+      </div>
+      <div class="legend-inline-item">
+        <div class="legend-dot" style="background: var(--success);"></div>
+        <span>Showroom</span>
+      </div>
+      <div class="legend-inline-item">
+        <div class="legend-dot" style="background: var(--warm-gray);"></div>
+        <span>Material Yard</span>
+      </div>
+      <div class="legend-inline-item">
+        <div class="legend-dot" style="background: var(--warning); border-radius: 0; width: 8px; height: 8px; transform: rotate(45deg);"></div>
+        <span>Your Location</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Verified Directory -->
+<section id="directory" class="directory-section">
+  <div class="section-header">
+    <h2>Verified <em>workshops only.</em></h2>
+    <p>Every profile manually verified by the Damietta Chamber of Commerce. No simsar. No anonymous listings.</p>
+  </div>
+  <div class="directory-grid">
+    <div class="workshop-card">
+      <div class="workshop-header">
+        <div>
+          <div class="workshop-name">Workshop of Master Hisham</div>
+          <div class="workshop-artisan">Hisham El-Sayed · 3rd Generation</div>
+        </div>
+        <span class="verified-badge">✓ Verified</span>
+      </div>
+      <div class="workshop-body">
+        <div class="workshop-tags">
+          <span class="workshop-tag">Neo-Classic</span>
+          <span class="workshop-tag">Carving</span>
+          <span class="workshop-tag">Inlay</span>
+        </div>
+        <div class="workshop-meta">
+          <span>📍 Suq Abdel Rahman</span>
+          <span>💰 EGP 5,000–50,000</span>
+        </div>
+        <div class="wood-types">
+          <div class="wood-type" title="Beech"></div>
+          <div class="wood-type" title="Oak"></div>
+          <div class="wood-type" title="Mahogany"></div>
+        </div>
+        <div class="workshop-actions">
+          <a href="#" class="btn" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">View Profile</a>
+          <a href="#" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">Chat Now</a>
+        </div>
+      </div>
+    </div>
+    <div class="workshop-card">
+      <div class="workshop-header">
+        <div>
+          <div class="workshop-name">Al-Saeed Finishing House</div>
+          <div class="workshop-artisan">Saeed Family · Since 1987</div>
+        </div>
+        <span class="verified-badge">✓ Verified</span>
+      </div>
+      <div class="workshop-body">
+        <div class="workshop-tags">
+          <span class="workshop-tag">Classic</span>
+          <span class="workshop-tag">Finishing</span>
+          <span class="workshop-tag">Gilding</span>
+        </div>
+        <div class="workshop-meta">
+          <span>📍 Shata Furniture City</span>
+          <span>💰 EGP 8,000–80,000</span>
+        </div>
+        <div class="wood-types">
+          <div class="wood-type" title="Beech"></div>
+          <div class="wood-type" title="Sycamore"></div>
+        </div>
+        <div class="workshop-actions">
+          <a href="#" class="btn" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">View Profile</a>
+          <a href="#" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">Chat Now</a>
+        </div>
+      </div>
+    </div>
+    <div class="workshop-card">
+      <div class="workshop-header">
+        <div>
+          <div class="workshop-name">El-Gomhouriya Timber</div>
+          <div class="workshop-artisan">Omar & Sons · Raw Materials</div>
+        </div>
+        <span class="verified-badge">✓ Verified</span>
+      </div>
+      <div class="workshop-body">
+        <div class="workshop-tags">
+          <span class="workshop-tag">Raw Wood</span>
+          <span class="workshop-tag">Beech</span>
+          <span class="workshop-tag">Oak</span>
+        </div>
+        <div class="workshop-meta">
+          <span>📍 Suq Abdel Rahman</span>
+          <span>💰 EGP 200–2,000/m³</span>
+        </div>
+        <div class="wood-types">
+          <div class="wood-type" title="Beech"></div>
+          <div class="wood-type" title="Oak"></div>
+          <div class="wood-type" title="Sycamore"></div>
+        </div>
+        <div class="workshop-actions">
+          <a href="#" class="btn" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">View Profile</a>
+          <a href="#" class="btn btn-outline" style="padding: 0.6rem 1.2rem; font-size: 0.8rem;">Chat Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust & Anti-Fraud Section -->
+<section id="trust" class="trust-section">
+  <div class="section-header">
+    <h2>Know your wood. <em>Trust your artisan.</em></h2>
+    <p>Radical transparency against "ablaqash sahh" (hollow plywood fraud). Every piece verified. Every workshop accountable.</p>
+  </div>
+  <div class="trust-grid">
+    <div class="trust-content">
+      <h2>Spot the <em>"Ablaqash Sahh"</em> before you buy.</h2>
+      <p>Our wood quality guide — built from interviews with 23 stakeholders — teaches you to identify solid wood vs. hollow plywood fraud. Every workshop profile displays verified wood types with grain pattern photos.</p>
+      <div class="trust-features">
+        <div class="trust-feature">
+          <div class="trust-feature-icon">🔍</div>
+          <div>
+            <h4>Visual Verification</h4>
+            <p>Compare grain patterns, weight, and sound tests. Photos from verified workshops only.</p>
+          </div>
+        </div>
+        <div class="trust-feature">
+          <div class="trust-feature-icon">🛡️</div>
+          <div>
+            <h4>Verified Badge System</h4>
+            <p>"Verified by Damiture Tourism" means the Chamber of Commerce has inspected the workshop and confirmed wood sources.</p>
+          </div>
+        </div>
+        <div class="trust-feature">
+          <div class="trust-feature-icon">⚠️</div>
+          <div>
+            <h4>Report Fraud Instantly</h4>
+            <p>One-tap "Report Ablaqash Sahh" button on every workshop page. We investigate within 24 hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="trust-visual">
+      <h4 style="font-family: 'Playfair Display', Georgia, serif; margin-bottom: 1.5rem; text-align: center;">Solid vs. Hollow: Know the Difference</h4>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Solid Wood ✓</th>
+            <th>Hollow (Ablaqash) ✗</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Weight</td>
+            <td class="authentic">Heavy, dense</td>
+            <td class="fraud">Light, hollow sound</td>
+          </tr>
+          <tr>
+            <td>Grain Pattern</td>
+            <td class="authentic">Continuous, natural</td>
+            <td class="fraud">Repeating, printed</td>
+          </tr>
+          <tr>
+            <td>Edge View</td>
+            <td class="authentic">Same grain as surface</td>
+            <td class="fraud">Different material inside</td>
+          </tr>
+          <tr>
+            <td>Price</td>
+            <td class="authentic">Fair, reflects labour</td>
+            <td class="fraud">Suspiciously cheap</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- AR Preview Section -->
+<section id="ar" class="ar-section">
+  <div class="section-header" style="color: white;">
+    <h2 style="color: white;">See it in <em style="color: var(--gold);">your space.</em></h2>
+    <p style="opacity: 0.7;">AI-powered visual search and AR preview. Find what you love. Place it in your room before you buy.</p>
+  </div>
+  <div class="ar-grid">
+    <div class="ar-content">
+      <h2>Visual Search + <em>AR Preview</em></h2>
+      <p>Saw a chair on Pinterest? Upload a photo and find similar pieces from verified Damietta workshops. Then use AR to see how it fits in your actual living room — at true scale, with real material textures.</p>
+      <div class="ar-features">
+        <div class="ar-feature">
+          <div class="ar-feature-icon">📸</div>
+          <div>
+            <h4>AI Visual Search</h4>
+            <p>Upload any furniture photo. Our AI matches it to pieces in Damietta workshops using image embeddings.</p>
+          </div>
+        </div>
+        <div class="ar-feature">
+          <div class="ar-feature-icon">📱</div>
+          <div>
+            <h4>AR Preview (WebXR)</h4>
+            <p>Point your phone camera. See the 3D model at true scale. Check proportions, colour, and texture in your actual space.</p>
+          </div>
+        </div>
+        <div class="ar-feature">
+          <div class="ar-feature-icon">💬</div>
+          <div>
+            <h4>Real-Time Translation Chat</h4>
+            <p>Speak directly with the artisan in your language. Messages translate instantly between Arabic and English.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ar-demo">
+      <h4 style="font-family: 'Playfair Display', Georgia, serif; margin-bottom: 1.5rem;">How AR Preview Works</h4>
+      <div class="ar-steps">
+        <div class="ar-step">
+          <div class="num">1</div>
+          <p>Find a piece you love</p>
+        </div>
+        <div class="ar-step">
+          <div class="num">2</div>
+          <p>Tap "Place in My Room"</p>
+        </div>
+        <div class="ar-step">
+          <div class="num">3</div>
+          <p>Point camera at your space</p>
+        </div>
+        <div class="ar-step">
+          <div class="num">4</div>
+          <p>See it at true scale</p>
+        </div>
+      </div>
+      <p style="margin-top: 1.5rem; font-size: 0.85rem; opacity: 0.6;">
+        Powered by 8th Wall + Firebase ML Kit. No app download required — works in your browser.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Experiences -->
+<section id="experiences">
+  <div class="section-header">
+    <h2>Don't just look. <em>Make something.</em></h2>
+    <p>Half-day workshops with master craftsmen, factory walks through the industrial quarters, and full immersions into a 300-year-old trade.</p>
+  </div>
+  <div class="experiences-grid">
+    <div class="exp-card">
+      <div class="exp-img">
+        <img src="https://images.unsplash.com/photo-1611486212557-88be5ff6f941?w=600" alt="Carving workshop">
+      </div>
+      <div class="exp-content">
+        <div class="exp-meta"><span>4 hours</span><span>Workshop</span></div>
+        <h3>Carve your own chair</h3>
+        <p>Join a master carver in Suq Abdel Rahman. Learn chisel grip, grain reading, and take home your own carved panel.</p>
+        <div class="exp-price">From $65</div>
+      </div>
+    </div>
+    <div class="exp-card">
+      <div class="exp-img">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600" alt="Factory trail">
+      </div>
+      <div class="exp-content">
+        <div class="exp-meta"><span>Full day</span><span>Guided Trail</span></div>
+        <h3>Guided factory trail</h3>
+        <p>Walk the full production chain in Shata Furniture City — from raw timber yard to finishing spray booth and final showroom.</p>
+        <div class="exp-price">From $89</div>
+      </div>
+    </div>
+    <div class="exp-card">
+      <div class="exp-img">
+        <img src="https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?w=600" alt="Gold leaf">
+      </div>
+      <div class="exp-content">
+        <div class="exp-meta"><span>2 hours</span><span>Masterclass</span></div>
+        <h3>Gold-leaf masterclass</h3>
+        <p>Apply genuine gold leaf onto neo-classical mouldings under the guidance of a Damietta gilding specialist.</p>
+        <div class="exp-price">From $45</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Smart Itinerary / My Tour -->
+<section id="itinerary" class="itinerary-section">
+  <div class="section-header">
+    <h2>Plan a journey <em>into the workshop.</em></h2>
+    <p>Tell us your style, time, and interests. We'll build a timed route through Damietta's living furniture heritage. We handle the bihaddela.</p>
+  </div>
+
+  <div class="planner-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Furniture Style</label>
+        <select id="styleSelect">
+          <option value="classic">Classic / Neo-Classic</option>
+          <option value="modern">Modern / Contemporary</option>
+          <option value="any">Surprise me — Any style</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Duration</label>
+        <select id="durationSelect">
+          <option value="half">Half-Day (4–5 hours)</option>
+          <option value="full" selected>Full-Day (7–8 hours)</option>
+          <option value="two">Two-Day Immersion</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Production Stages</label>
+        <select id="stagesSelect">
+          <option value="all">All stages — raw to showroom</option>
+          <option value="carving">Carving & Inlay focus</option>
+          <option value="finishing">Finishing & Showroom focus</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Extras</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" checked> Guide needed</label>
+          <label><input type="checkbox"> Wheelchair accessible</label>
+          <label><input type="checkbox"> Child-friendly</label>
+          <label><input type="checkbox" checked> Lunch stop</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-submit">
+      <button class="btn" onclick="generateItinerary()">Generate My Tour</button>
+    </div>
+  </div>
+
+  <!-- Generated Itinerary -->
+  <div id="itineraryResult" class="itinerary-result">
+    <div class="itinerary-header">
+      <h3>The <em>Grand Classic</em> Journey</h3>
+      <p class="subtitle">A full-day immersion into Damietta's neo-classical heart — from raw timber to gold-leaf finishing.</p>
+      <div class="itinerary-meta">
+        <span>⏱ 7.5 hours</span>
+        <span>📍 5 stops</span>
+        <span>🚗 18 km total</span>
+        <span>🚶 Light walking</span>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <span class="timeline-time">8:30 AM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Meeting Point</span>
+          <h4>Pick-up & Briefing</h4>
+          <div class="timeline-location">Damietta Railway Station or your hotel</div>
+          <p>Meet your Damiture Tourism guide and board a private, air-conditioned van. Quick briefing over Arabic coffee and a map of the day's route through Suq Abdel Rahman and Shata.</p>
+          <div class="platform-feature">Interactive map with live GPS tracking of your route</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-time">9:00 AM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Material Yard</span>
+          <h4>Raw Wood & Timber Yard</h4>
+          <div class="timeline-location">El-Gomhouriya Timber Market, Suq Abdel Rahman</div>
+          <p>Walk between stacks of imported beech, oak, and local sycamore. Learn how Damietta's craftsmen "read" grain patterns before a single cut is made. See moisture testing and wood seasoning racks.</p>
+          <div class="platform-feature">Visual Search — snap any wood type to see its furniture use and origin</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-time">10:30 AM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Master Workshop</span>
+          <h4>Carving Quarter</h4>
+          <div class="timeline-location">Workshop of Master Hisham, Suq Abdel Rahman</div>
+          <p>Watch a master carver translate a pencil sketch into deep relief using only chisels and mallets. Try your hand at a simple arabesque motif on a practice block. The workshop specialises in neo-classical floral panels for export to the Gulf and Europe.</p>
+          <div class="platform-feature">AR Preview — point your phone at a blank panel to see the finished carving in 3D</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-time">12:30 PM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Cultural Stop + Workshop</span>
+          <h4>Lunch & Inlay Demo</h4>
+          <div class="timeline-location">El-Fanar Restaurant + Adjacent Inlay Atelier</div>
+          <p>Enjoy a Nile-side lunch of grilled tilapia and sayadeya rice. Next door, watch mother-of-pearl and ebony inlay ("taarif") being hand-cut and fitted into table tops — a Damietta signature since the 18th century.</p>
+          <div class="platform-feature">Multilingual chat — real-time translation of your questions into Arabic</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-time">2:30 PM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Finishing Workshop</span>
+          <h4>Finishing & Gilding</h4>
+          <div class="timeline-location">Al-Saeed Finishing House, Shata Furniture City</div>
+          <p>Enter the "perfumed" world of lacquer, stain, and gold leaf. See how a piece moves from raw carving through 7 stages of sanding, sealing, patina, and final gilding. Dust masks and gloves provided.</p>
+          <div class="platform-feature">Booking system — reserve a gold-leaf masterclass slot directly from this stop</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-time">4:00 PM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Showroom</span>
+          <h4>The Showroom</h4>
+          <div class="timeline-location">Damietta International Furniture Showroom, Shata</div>
+          <p>Walk a 2,000 m² gallery where 40+ workshops display their finest exports. Pieces are tagged with QR codes linking to the maker's story. Commission a custom piece or arrange international shipping.</p>
+          <div class="platform-feature">Scan QR codes to video-call the artisan directly and negotiate custom orders</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <span class="timeline-time">5:00 PM</span>
+        <div class="timeline-content">
+          <span class="stop-type">Experience</span>
+          <h4>Sunset on the Nile</h4>
+          <div class="timeline-location">El-Limby Riverside Walk</div>
+          <p>End the day with mint tea on the Damietta Nile promenade. Your guide shares the history of how the river brought timber trade to this city three centuries ago. Drop-off at station or hotel by 5:30 PM.</p>
+          <div class="platform-feature">Smart itinerary review — rate each stop and save notes to your traveller profile</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="itinerary-footer">
+      <div class="info-box">
+        <h4>Travel <em>Logistics</em></h4>
+        <ul>
+          <li><strong>Total distance:</strong> ~18 km by private van + 2.5 km walking</li>
+          <li><strong>Walking difficulty:</strong> Light — flat workshop floors, some outdoor yards</li>
+          <li><strong>Drive time:</strong> ~35 minutes spread across the day</li>
+          <li><strong>Best season:</strong> October–April (cooler, less humidity for finishing rooms)</li>
+        </ul>
+      </div>
+      <div class="info-box">
+        <h4>Insider <em>Tips</em></h4>
+        <ul>
+          <li><strong>Wear:</strong> Closed shoes (wood shavings), cotton clothes (finishing rooms are warm)</li>
+          <li><strong>Avoid brokers:</strong> Stick to your Damiture Tourism guide — no simsar, no hidden fees</li>
+          <li><strong>Cash:</strong> Small workshops prefer Egyptian pounds for tips and small purchases</li>
+          <li><strong>Photos:</strong> Always ask before photographing faces — workshop interiors are usually welcome</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="about-section">
+  <div class="about-grid">
+    <div class="about-text">
+      <h2>A city that <em>smells of cedar</em> at dawn.</h2>
+      <p>Where the Nile meets the Mediterranean, an entire city turns wood into beauty. For three centuries, Damietta's families have passed down lathe, chisel and inlay — today producing more than 60% of Egypt's furniture.</p>
+      <p>From the narrow alley workshops of Suq Abdel Rahman to the modern production halls of Shata Furniture City, Damietta is not just a manufacturing hub. It is a living museum of craft.</p>
+      <div class="about-stats">
+        <div class="about-stat">
+          <h4>300+</h4>
+          <span>Years of tradition</span>
+        </div>
+        <div class="about-stat">
+          <h4>60%</h4>
+          <span>Of Egypt's furniture</span>
+        </div>
+        <div class="about-stat">
+          <h4>45 km²</h4>
+          <span>Industrial district</span>
+        </div>
+        <div class="about-stat">
+          <h4>2 hrs</h4>
+          <span>From Cairo by train</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-img">
+      <img src="https://images.unsplash.com/photo-1569827296954-866eed091f5d?w=800&q=80" alt="Aerial view of Damietta at sunset">
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials-section">
+  <div class="section-header">
+    <h2>Stories from <em>the workshop floor.</em></h2>
+    <p>Real voices from our community of artisans and travellers.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="quote">"Before Damiture Tourism, I spent half a day lost in Suq Abdel Rahman. Now I walk straight to the masters. No bihaddela, no simsar."</div>
+      <div class="author"><strong>Clara M.</strong> · Tourist from Berlin · Neo-Classic Tour</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="quote">"My grandfather started this workshop in 1962. Damiture Tourism helps me tell his story to the world — directly, without anyone in between."</div>
+      <div class="author"><strong>Master Hisham El-Sayed</strong> · 3rd Generation Carver · Suq Abdel Rahman</div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-header">
+    <h2>Travel <em>smarter.</em></h2>
+    <p>Built for cultural travellers who want depth, not just snapshots.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🗺</div>
+      <h3>Interactive Map</h3>
+      <p>Explore 380+ verified workshops on an interactive map. Filter by style, specialisation, and district.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <h3>Arabic & English</h3>
+      <p>Built bilingual. RTL-ready interface and real-time translation for direct artisan-tourist chat.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎙</div>
+      <h3>Meet the Maker</h3>
+      <p>Stories, interviews and reviews from the artisans shaping Damietta's living heritage. Verified, not anonymous.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- Chat with Expert Section -->
+<section id="chat-expert" class="chat-section" style="background: var(--light-cream); padding: 6rem 2rem;">
+  <div class="section-header">
+    <h2>Chat with <em>the artisan.</em></h2>
+    <p>Speak directly with Master Hassan El-Sayed. Ask about his craft, his story, or book a hands-on workshop. No simsar — just honest conversation over sweet tea.</p>
+  </div>
+
+  <div class="chat-container" style="max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;">
+
+    <!-- Left: Artisan Profile -->
+    <div class="artisan-profile" style="background: var(--white); padding: 2rem; border-radius: 12px; border: 1px solid var(--border); text-align: center;">
+      <div class="artisan-avatar" style="width: 120px; height: 120px; border-radius: 50%; background: var(--gold); margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 3rem;">👨‍🔧</div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; margin-bottom: 0.5rem;">Hassan El-Sayed</h3>
+      <p style="color: var(--muted-brown); font-size: 0.9rem; margin-bottom: 1rem;">Master Carver · 3rd Generation · Suq Abdel Rahman</p>
+      <div class="verified-badge" style="display: inline-flex; align-items: center; gap: 0.3rem; background: rgba(74, 124, 89, 0.1); color: var(--success); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600; margin-bottom: 1.5rem;">✓ Verified Damietta Artisan</div>
+
+      <div class="artisan-stats" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">30+</div>
+          <div style="font-size: 0.75rem; color: var(--muted-brown);">Years Crafting</div>
+        </div>
+        <div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">3</div>
+          <div style="font-size: 0.75rem; color: var(--muted-brown);">Apprentices</div>
+        </div>
+        <div>
+          <div style="font-size: 1.5rem; font-weight: 700; color: var(--gold);">200+</div>
+          <div style="font-size: 0.75rem; color: var(--muted-brown);">Happy Tourists</div>
+        </div>
+      </div>
+
+      <div class="artisan-specialties" style="margin-top: 1.5rem; text-align: left;">
+        <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted-brown); margin-bottom: 0.8rem;">Specialties</h4>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <span style="font-size: 0.8rem; padding: 0.3rem 0.8rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 100px;">Classic Carving</span>
+          <span style="font-size: 0.8rem; padding: 0.3rem 0.8rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 100px;">Neo-Classic</span>
+          <span style="font-size: 0.8rem; padding: 0.3rem 0.8rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 100px;">Mother-of-Pearl Inlay</span>
+          <span style="font-size: 0.8rem; padding: 0.3rem 0.8rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 100px;">Beech Wood</span>
+          <span style="font-size: 0.8rem; padding: 0.3rem 0.8rem; background: var(--light-cream); color: var(--muted-brown); border-radius: 100px;">Walnut</span>
+        </div>
+      </div>
+
+      <div class="artisan-workshop" style="margin-top: 1.5rem; text-align: left;">
+        <h4 style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted-brown); margin-bottom: 0.8rem;">Workshop Offerings</h4>
+        <ul style="list-style: none; font-size: 0.85rem; color: var(--warm-gray);">
+          <li style="padding: 0.3rem 0;">✦ Full carving demonstration</li>
+          <li style="padding: 0.3rem 0;">✦ Hands-on motif carving (2 hrs)</li>
+          <li style="padding: 0.3rem 0;">✦ Inlay technique showcase</li>
+          <li style="padding: 0.3rem 0;">✦ Custom piece consultation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right: Chat Interface -->
+    <div class="chat-interface" style="background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; height: 500px;">
+      <!-- Chat Header -->
+      <div class="chat-header" style="padding: 1rem 1.5rem; background: var(--dark-brown); color: var(--white); display: flex; align-items: center; gap: 1rem;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">👨‍🔧</div>
+        <div>
+          <div style="font-weight: 600; font-size: 0.95rem;">Hassan El-Sayed</div>
+          <div style="font-size: 0.75rem; opacity: 0.8; display: flex; align-items: center; gap: 0.3rem;">
+            <span style="width: 8px; height: 8px; background: #4CAF50; border-radius: 50%; display: inline-block;"></span>
+            Online now · Replies in Arabic (translated)
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-messages" id="chatMessages" style="flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+
+        <!-- Welcome Message -->
+        <div class="message artisan-message" style="align-self: flex-start; max-width: 80%;">
+          <div style="background: var(--cream); padding: 1rem; border-radius: 12px 12px 12px 4px; border: 1px solid var(--border);">
+            <p style="font-size: 0.9rem; color: var(--dark-brown); line-height: 1.6; margin: 0;">
+              Ahlan wa sahlan! ☕ I'm Hassan. Welcome to my workshop in Suq Abdel Rahman. I've been carving wood here for over 30 years — just like my father, and his father before him. 
+            </p>
+            <p style="font-size: 0.9rem; color: var(--dark-brown); line-height: 1.6; margin: 0.5rem 0 0 0;">
+              Ask me anything — about my craft, my wood, my prices, or book a visit to try carving yourself. *Yalla*, I'm here!
+            </p>
+          </div>
+          <div style="font-size: 0.7rem; color: var(--muted-brown); margin-top: 0.3rem; margin-left: 0.5rem;">Hassan · Just now</div>
+        </div>
+
+        <!-- Quick Questions -->
+        <div class="quick-questions" style="align-self: center; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.5rem;">
+          <button onclick="sendQuickQuestion(this)" style="padding: 0.5rem 1rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--dark-brown); cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif;">
+            Tell me about your craft
+          </button>
+          <button onclick="sendQuickQuestion(this)" style="padding: 0.5rem 1rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--dark-brown); cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif;">
+            How do I know it's solid wood?
+          </button>
+          <button onclick="sendQuickQuestion(this)" style="padding: 0.5rem 1rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--dark-brown); cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif;">
+            What's the price range?
+          </button>
+          <button onclick="sendQuickQuestion(this)" style="padding: 0.5rem 1rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--dark-brown); cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif;">
+            Can I try carving myself?
+          </button>
+          <button onclick="sendQuickQuestion(this)" style="padding: 0.5rem 1rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--dark-brown); cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif;">
+            How does shipping work?
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input" style="padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 0.8rem; align-items: center;">
+        <input type="text" id="chatInput" placeholder="Type your message..." style="flex: 1; padding: 0.8rem 1rem; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--dark-brown); background: var(--cream);" onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()" style="padding: 0.8rem 1.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.3s;">Send</button>
+      </div>
+
+      <!-- AI Toggle -->
+      <div class="ai-toggle" style="padding: 0.8rem 1.5rem; background: var(--cream); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted-brown);">
+          <span style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block;"></span>
+          AI Artisan Assistant active
+        </div>
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted-brown); cursor: pointer;">
+          <input type="checkbox" id="aiToggle" checked style="accent-color: var(--gold);" onchange="toggleAI()">
+          Translate & AI reply
+        </label>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Stories from Damietta Section -->
+<section id="stories" class="stories-section" style="background: var(--cream); padding: 6rem 2rem;">
+  <div class="section-header">
+    <h2>Stories from <em>Damietta.</em></h2>
+    <p>Immerse yourself in the living craft heritage. Meet the artisans, follow the journey of a piece, and discover the traditions behind every chair.</p>
+  </div>
+
+  <!-- Story Categories Filter -->
+  <div class="story-filters" style="max-width: 900px; margin: 0 auto 3rem; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+    <button class="story-filter-btn active" onclick="filterStories('all', this)" style="padding: 0.6rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 0.85rem; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; color: var(--dark-brown);">All Stories</button>
+    <button class="story-filter-btn" onclick="filterStories('artisan', this)" style="padding: 0.6rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 0.85rem; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; color: var(--dark-brown);">Meet the Artisan</button>
+    <button class="story-filter-btn" onclick="filterStories('journey', this)" style="padding: 0.6rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 0.85rem; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; color: var(--dark-brown);">Journey of a Piece</button>
+    <button class="story-filter-btn" onclick="filterStories('wood', this)" style="padding: 0.6rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 0.85rem; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; color: var(--dark-brown);">Wood & Materials</button>
+    <button class="story-filter-btn" onclick="filterStories('technique', this)" style="padding: 0.6rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 0.85rem; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; color: var(--dark-brown);">Heritage Techniques</button>
+    <button class="story-filter-btn" onclick="filterStories('diary', this)" style="padding: 0.6rem 1.2rem; border-radius: 100px; border: 1.5px solid var(--border); background: var(--white); font-size: 0.85rem; cursor: pointer; transition: all 0.3s; font-family: 'Inter', sans-serif; color: var(--dark-brown);">Workshop Diaries</button>
+  </div>
+
+  <!-- Stories Grid -->
+  <div class="stories-grid" id="storiesGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 1100px; margin: 0 auto;">
+
+    <!-- Story 1: Meet the Artisan -->
+    <div class="story-card" data-category="artisan" style="background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease; cursor: pointer;" onclick="openStoryModal('hassan')">
+      <div class="story-image" style="height: 220px; background: linear-gradient(135deg, #8B6914 0%, #D4A574 100%); position: relative; overflow: hidden;">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">👨‍🔧</div>
+        <div class="story-category-tag" style="position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;">Meet the Artisan</div>
+      </div>
+      <div class="story-content" style="padding: 1.5rem;">
+        <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.5rem;">The Hands That Remember: Hassan El-Sayed</h3>
+        <p style="font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">In a workshop in Suq Abdel Rahman, Hassan carves the same floral motifs his grandfather carved in 1962. "The chisel must sing through the wood," he says, "not fight it."</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--muted-brown);">📍 Suq Abdel Rahman · 5 min read</span>
+          <span style="font-size: 0.8rem; color: var(--gold); font-weight: 600;">Read →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story 2: Journey of a Piece -->
+    <div class="story-card" data-category="journey" style="background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease; cursor: pointer;" onclick="openStoryModal('chair')">
+      <div class="story-image" style="height: 220px; background: linear-gradient(135deg, #6B2D2D 0%, #C9943E 100%); position: relative; overflow: hidden;">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">🪑</div>
+        <div class="story-category-tag" style="position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;">Journey of a Piece</div>
+      </div>
+      <div class="story-content" style="padding: 1.5rem;">
+        <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.5rem;">From Beech Tree to Bedroom: 47 Days</h3>
+        <p style="font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Follow a single piece of beech from the timber yard in El-Gomhouriya through carving, inlay, finishing, and finally to a showroom in Shata.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--muted-brown);">📍 Shata · 8 min read</span>
+          <span style="font-size: 0.8rem; color: var(--gold); font-weight: 600;">Read →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story 3: Wood & Materials -->
+    <div class="story-card" data-category="wood" style="background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease; cursor: pointer;" onclick="openStoryModal('wood')">
+      <div class="story-image" style="height: 220px; background: linear-gradient(135deg, #4A7C59 0%, #8A7D74 100%); position: relative; overflow: hidden;">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">🌲</div>
+        <div class="story-category-tag" style="position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;">Wood & Materials</div>
+      </div>
+      <div class="story-content" style="padding: 1.5rem;">
+        <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.5rem;">How to Spot Real Wood: A Tourist's Guide</h3>
+        <p style="font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Don't fall for "ablaqash sahh" (hollow plywood). Learn the weight test, the grain test, and the knock test from the artisans themselves.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--muted-brown);">📍 El-Gomhouriya · 4 min read</span>
+          <span style="font-size: 0.8rem; color: var(--gold); font-weight: 600;">Read →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story 4: Heritage Techniques -->
+    <div class="story-card" data-category="technique" style="background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease; cursor: pointer;" onclick="openStoryModal('taarif')">
+      <div class="story-image" style="height: 220px; background: linear-gradient(135deg, #C9943E 0%, #F5F0E8 100%); position: relative; overflow: hidden;">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">✨</div>
+        <div class="story-category-tag" style="position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;">Heritage Techniques</div>
+      </div>
+      <div class="story-content" style="padding: 1.5rem;">
+        <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.5rem;">The Lost Art of Taarif: Mother-of-Pearl Inlay</h3>
+        <p style="font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Watch master Karim cut and fit hundreds of tiny mother-of-pearl pieces into a single tabletop — a technique passed down since the 18th century.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--muted-brown);">📍 Suq Abdel Rahman · 6 min read</span>
+          <span style="font-size: 0.8rem; color: var(--gold); font-weight: 600;">Read →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story 5: Workshop Diaries -->
+    <div class="story-card" data-category="diary" style="background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease; cursor: pointer;" onclick="openStoryModal('diary')">
+      <div class="story-image" style="height: 220px; background: linear-gradient(135deg, #3D2517 0%, #6B5B4F 100%); position: relative; overflow: hidden;">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">📖</div>
+        <div class="story-category-tag" style="position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;">Workshop Diaries</div>
+      </div>
+      <div class="story-content" style="padding: 1.5rem;">
+        <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.5rem;">Tuesday in Shata: A Day at Al-Saeed Finishing</h3>
+        <p style="font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">The smell of lacquer at dawn. The gold leaf room where even dust is precious. Follow the Saeed family through a typical day of finishing and gilding.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--muted-brown);">📍 Shata · 7 min read</span>
+          <span style="font-size: 0.8rem; color: var(--gold); font-weight: 600;">Read →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Story 6: Meet the Artisan (Modern) -->
+    <div class="story-card" data-category="artisan" style="background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.4s ease; cursor: pointer;" onclick="openStoryModal('modern')">
+      <div class="story-image" style="height: 220px; background: linear-gradient(135deg, #2C1A0F 0%, #C9943E 100%); position: relative; overflow: hidden;">
+        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4rem;">🎨</div>
+        <div class="story-category-tag" style="position: absolute; top: 1rem; left: 1rem; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600;">Meet the Artisan</div>
+      </div>
+      <div class="story-content" style="padding: 1.5rem;">
+        <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; margin-bottom: 0.5rem;">Ahmed Fathy: Bringing Modern Lines to Damietta</h3>
+        <p style="font-size: 0.9rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Not every piece in Damietta is neo-classical. Meet Ahmed, who combines traditional joinery with Scandinavian minimalism — and ships to Copenhagen.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.8rem; color: var(--muted-brown);">📍 Shata · 5 min read</span>
+          <span style="font-size: 0.8rem; color: var(--gold); font-weight: 600;">Read →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Story Modal -->
+<div id="storyModal" style="display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.8); overflow-y: auto;">
+  <div style="max-width: 800px; margin: 2rem auto; background: var(--white); border-radius: 12px; overflow: hidden; position: relative;">
+    <button onclick="closeStoryModal()" style="position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; border-radius: 50%; background: var(--white); border: none; font-size: 1.5rem; cursor: pointer; z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">✕</button>
+
+    <div id="storyModalContent">
+      <!-- Content injected by JavaScript -->
+    </div>
+  </div>
+</div>
+
+
+<!-- Explore Damietta Section -->
+<section id="explore" class="explore-section" style="background: var(--white); padding: 6rem 2rem;">
+  <div class="section-header">
+    <h2>Explore <em>Damietta.</em></h2>
+    <p>Beyond the workshop. Discover the Nile coast, historic streets, seafood feasts, and the city's living soul. Turn your furniture trip into a full destination experience.</p>
+  </div>
+
+  <!-- Category Cards -->
+  <div class="explore-categories" style="max-width: 1100px; margin: 0 auto 4rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem;">
+    <div class="explore-category-card" onclick="filterExplore('nile', this)" style="background: var(--cream); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">🌊</div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1rem; margin-bottom: 0.5rem;">Nile & Waterfront</h3>
+      <p style="font-size: 0.8rem; color: var(--muted-brown);">Corniche, felucca rides, Ras El-Bar</p>
+    </div>
+    <div class="explore-category-card" onclick="filterExplore('culture', this)" style="background: var(--cream); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">🏛️</div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1rem; margin-bottom: 0.5rem;">Culture & Heritage</h3>
+      <p style="font-size: 0.8rem; color: var(--muted-brown);">Mosques, old city, markets</p>
+    </div>
+    <div class="explore-category-card" onclick="filterExplore('food', this)" style="background: var(--cream); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">🍽️</div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1rem; margin-bottom: 0.5rem;">Food & Dining</h3>
+      <p style="font-size: 0.8rem; color: var(--muted-brown);">Seafood, cafes, street food</p>
+    </div>
+    <div class="explore-category-card" onclick="filterExplore('nature', this)" style="background: var(--cream); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">🌿</div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1rem; margin-bottom: 0.5rem;">Nature & Outdoors</h3>
+      <p style="font-size: 0.8rem; color: var(--muted-brown);">Lake Manzala, birdwatching</p>
+    </div>
+    <div class="explore-category-card" onclick="filterExplore('shopping', this)" style="background: var(--cream); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">🛍️</div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1rem; margin-bottom: 0.5rem;">Shopping & Souks</h3>
+      <p style="font-size: 0.8rem; color: var(--muted-brown);">Textiles, sweets, spices</p>
+    </div>
+  </div>
+
+  <!-- Sample Itineraries Banner -->
+  <div class="sample-itineraries" style="max-width: 1100px; margin: 0 auto 4rem; background: var(--dark-brown); border-radius: 12px; padding: 2.5rem; color: var(--white);">
+    <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center;">Ready-Made Experiences <em style="color: var(--gold);">Beyond the Workshop</em></h3>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
+      <div class="sample-itinerary" style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.1);">
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--gold);">🌅 Classic Damietta Day</h4>
+        <ul style="list-style: none; font-size: 0.85rem; line-height: 2; color: rgba(255,255,255,0.8);">
+          <li>☀️ 9:00 AM — Furniture workshop tour (Suq Abdel Rahman)</li>
+          <li>🍽️ 12:30 PM — Seafood lunch at El-Fanar on the Nile</li>
+          <li>⛵ 2:30 PM — Felucca ride on the Damietta Nile branch</li>
+          <li>🌇 5:00 PM — Sunset walk on the Corniche</li>
+        </ul>
+        <button onclick="addToItinerary('classic')" style="margin-top: 1rem; padding: 0.6rem 1.2rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Add to My Tour</button>
+      </div>
+      <div class="sample-itinerary" style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.1);">
+        <h4 style="font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--gold);">👨‍👩‍👧‍👦 Family Weekend</h4>
+        <ul style="list-style: none; font-size: 0.85rem; line-height: 2; color: rgba(255,255,255,0.8);">
+          <li>🪑 10:00 AM — Shata Furniture City showroom visit</li>
+          <li>🔨 11:30 AM — Kids' woodcraft workshop</li>
+          <li>🏖️ 2:00 PM — Picnic at Ras El-Bar beach</li>
+          <li>🍲 6:00 PM — Traditional dinner at El-Limby</li>
+        </ul>
+        <button onclick="addToItinerary('family')" style="margin-top: 1rem; padding: 0.6rem 1.2rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;">Add to My Tour</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attractions Grid -->
+  <div class="explore-attractions" id="exploreAttractions" style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+
+    <!-- Nile & Waterfront -->
+    <div class="attraction-card" data-category="nile" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #4A90E2 0%, #67B8DE 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🌊</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Damietta Corniche</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">The Nile promenade at sunset, where the air smells of grilled corn and the call to prayer mixes with boat horns. Walk, sit, breathe.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('corniche')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('corniche')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="attraction-card" data-category="nile" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #F5A623 0%, #F8E71C 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">⛵</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Felucca Rides</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Sail the Damietta branch of the Nile on a traditional wooden felucca. Captain Magdy has been navigating these waters for 40 years.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('felucca')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="bookExperience('felucca')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Book</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="attraction-card" data-category="nile" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #50E3C2 0%, #7ED321 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🏖️</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Ras El-Bar Beach</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Where the Nile meets the Mediterranean. Calm waters, fresh fish grilled on the shore, and the best sunset in the Delta.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('raselbar')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('raselbar')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Culture & Heritage -->
+    <div class="attraction-card" data-category="culture" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #9013FE 0%, #BD10E0 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🕌</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">El-Tabia Mosque</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">A 19th-century Ottoman mosque with intricate woodwork — ironically, carved by Damietta artisans. The minbar is a masterpiece.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('tabia')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('tabia')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="attraction-card" data-category="culture" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #B8E986 0%, #417505 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🏮</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Suq El-Balah (Old Market)</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">The oldest market in Damietta. Spices, textiles, copper pots, and the chaos that makes Egyptian souks unforgettable.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('suqelbalah')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('suqelbalah')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Food & Dining -->
+    <div class="attraction-card" data-category="food" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #D0021B 0%, #F5A623 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🦐</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">El-Fanar Restaurant</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Grilled tilapia, sayadeya rice, and the best view of the Nile. The fish arrives fresh from the boat at dawn.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('elfanar')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="bookTable('elfanar')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Book Table</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="attraction-card" data-category="food" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #8B572A 0%, #F8E71C 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">☕</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">El-Limby Cafe</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Traditional ahwa on the Nile. Mint tea, shisha, and old men playing backgammon. The Damietta that tourists rarely see.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('ellimby')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('ellimby')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nature & Outdoors -->
+    <div class="attraction-card" data-category="nature" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #7ED321 0%, #50E3C2 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🦢</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Lake Manzala</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">One of Egypt's largest lakes. Flamingos, herons, and the famous Manzala tilapia. Birdwatching boats available at sunrise.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('manzala')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="bookExperience('manzala')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Book Tour</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shopping & Souks -->
+    <div class="attraction-card" data-category="shopping" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #FF6900 0%, #F5A623 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🧵</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Textile Souk</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Egyptian cotton, hand-woven scarves, and the famous Damietta lace. Prices that make Cairo shoppers weep with envy.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('textile')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('textile')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="attraction-card" data-category="shopping" style="background: var(--cream); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s;">
+      <div style="height: 180px; background: linear-gradient(135deg, #9013FE 0%, #FF6900 100%); position: relative; display: flex; align-items: center; justify-content: center; font-size: 3rem;">🍯</div>
+      <div style="padding: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+          <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem;">Damietta Sweets</h3>
+          <span style="font-size: 0.7rem; padding: 0.2rem 0.6rem; background: rgba(74, 124, 89, 0.1); color: var(--success); border-radius: 100px;">✓ Verified</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; margin-bottom: 1rem;">Basbousa, kunafa, and the famous "mushabak" — honey-drenched pastries that have been made here since Ottoman times.</p>
+        <div style="display: flex; gap: 0.5rem;">
+          <button onclick="showOnMap('sweets')" style="flex: 1; padding: 0.5rem; background: var(--white); border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: var(--dark-brown);">📍 Map</button>
+          <button onclick="getDirections('sweets')" style="flex: 1; padding: 0.5rem; background: var(--gold); color: var(--dark-brown); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600;">Directions</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Damiture<span> Tourism</span>.</div>
+      <p>A tourism gateway to Damietta — the world capital of handcrafted furniture. Discover workshops, book experiences, and meet the artisans behind the wood. No simsar. No bihaddela. Just craft.</p>
+      <p style="margin-top: 1rem; font-size: 0.85rem;">Damietta · Nile Delta · Egypt</p>
+    </div>
+    <div class="footer-links">
+      <h4>Discover</h4>
+      <ul>
+        <li><a href="#discover">Interactive Map</a></li>
+        <li><a href="#directory">Verified Directory</a></li>
+        <li><a href="#itinerary">Plan My Tour</a></li>
+        <li><a href="#trust">Trust & Verify</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Visit</h4>
+      <ul>
+        <li><a href="#about">About Damietta</a></li>
+        <li><a href="#">Travel Guide</a></li>
+        <li><a href="#">Become a Partner</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-links">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Cancellation</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Damiture Tourism. Crafted with care for Damietta. Grounded in research with 23 stakeholders.</p>
+  </div>
+</footer>
+
+<script>
+// MOBILE MENU
+function toggleMobileMenu() {
+  const navLinks = document.querySelector('.nav-links');
+  if (navLinks.style.display === 'flex') {
+    navLinks.style.display = 'none';
+  } else {
+    navLinks.style.display = 'flex';
+    navLinks.style.position = 'absolute';
+    navLinks.style.top = '100%';
+    navLinks.style.left = '0';
+    navLinks.style.right = '0';
+    navLinks.style.background = 'var(--cream)';
+    navLinks.style.flexDirection = 'column';
+    navLinks.style.padding = '1rem';
+    navLinks.style.boxShadow = '0 10px 30px var(--shadow)';
+    navLinks.style.gap = '1rem';
+  }
+}
+
+// GENERATE ITINERARY
+function generateItinerary() {
+  const result = document.getElementById('itineraryResult');
+  result.classList.add('active');
+  setTimeout(() => {
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+
+// INTERACTIVE MAP
+const mapWorkshops = [
+  { id: 1, name: "Master Hisham's Workshop", type: "workshop", district: "suq", lat: 31.4165, lng: 31.8133, specs: ["carving", "inlay"], style: "neoclassic" },
+  { id: 2, name: "Al-Saeed Finishing", type: "workshop", district: "shata", lat: 31.4320, lng: 31.8450, specs: ["finishing", "gilding"], style: "classic" },
+  { id: 3, name: "El-Gomhouriya Timber", type: "material", district: "suq", lat: 31.4180, lng: 31.8150, specs: ["raw"], style: "all" },
+  { id: 4, name: "Damietta Int. Showroom", type: "showroom", district: "shata", lat: 31.4350, lng: 31.8500, specs: ["showroom"], style: "all" },
+  { id: 5, name: "Karim's Inlay Atelier", type: "workshop", district: "suq", lat: 31.4150, lng: 31.8110, specs: ["inlay", "carving"], style: "classic" },
+  { id: 6, name: "Modern Lines Studio", type: "workshop", district: "shata", lat: 31.4300, lng: 31.8400, specs: ["finishing"], style: "modern" },
+  { id: 7, name: "El-Nil Wood Supply", type: "material", district: "suq", lat: 31.4195, lng: 31.8165, specs: ["raw"], style: "all" },
+  { id: 8, name: "Heritage Carving Co.", type: "workshop", district: "suq", lat: 31.4170, lng: 31.8125, specs: ["carving", "gilding"], style: "classic" },
+  { id: 9, name: "Shata Design Hub", type: "showroom", district: "shata", lat: 31.4380, lng: 31.8550, specs: ["showroom"], style: "modern" },
+  { id: 10, name: "Golden Leaf Gilding", type: "workshop", district: "suq", lat: 31.4160, lng: 31.8140, specs: ["gilding", "finishing"], style: "neoclassic" },
+  { id: 11, name: "Nile Timber Imports", type: "material", district: "other", lat: 31.4250, lng: 31.8200, specs: ["raw"], style: "all" },
+  { id: 12, name: "Royal Classic Showroom", type: "showroom", district: "shata", lat: 31.4330, lng: 31.8480, specs: ["showroom"], style: "classic" }
+];
+
+let map;
+let mapMarkers = [];
+
+function initMap() {
+  map = L.map('interactive-map').setView([31.425, 31.83], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  const icons = {
+    workshop: L.divIcon({
+      html: '<div style="width:28px;height:28px;background:#C9943E;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;">🔨</div>',
+      iconSize: [28, 28], iconAnchor: [14, 28]
+    }),
+    showroom: L.divIcon({
+      html: '<div style="width:28px;height:28px;background:#4A7C59;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;">🏪</div>',
+      iconSize: [28, 28], iconAnchor: [14, 28]
+    }),
+    material: L.divIcon({
+      html: '<div style="width:28px;height:28px;background:#8A7D74;border-radius:50%;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:12px;">🌲</div>',
+      iconSize: [28, 28], iconAnchor: [14, 28]
+    })
+  };
+
+  mapWorkshops.forEach(w => {
+    const marker = L.marker([w.lat, w.lng], { icon: icons[w.type] })
+      .addTo(map)
+      .bindPopup(`<b>${w.name}</b><br>${w.specs.join(', ')}<br><small>${w.district === 'suq' ? 'Suq Abdel Rahman' : w.district === 'shata' ? 'Shata' : 'Other'}</small>`);
+    marker.workshopId = w.id;
+    mapMarkers.push(marker);
+  });
+
+  // District polygons
+  const suqBounds = [[31.412, 31.808], [31.412, 31.818], [31.422, 31.818], [31.422, 31.808]];
+  const shataBounds = [[31.428, 31.835], [31.428, 31.858], [31.442, 31.858], [31.442, 31.835]];
+
+  L.polygon(suqBounds, { color: '#C9943E', weight: 2, fillColor: '#C9943E', fillOpacity: 0.05 })
+    .addTo(map).bindPopup('Suq Abdel Rahman — Historic Workshop District');
+  L.polygon(shataBounds, { color: '#4A7C59', weight: 2, fillColor: '#4A7C59', fillOpacity: 0.05 })
+    .addTo(map).bindPopup('Shata Furniture City — Modern Production Hub');
+
+  renderMapResults(mapWorkshops);
+}
+
+function renderMapResults(workshops) {
+  const container = document.getElementById('mapResults');
+  container.innerHTML = workshops.map(w => `
+    <div class="map-result-item" onclick="focusMapLocation(${w.id})">
+      <div class="map-result-name">${w.name}</div>
+      <div class="map-result-meta">${w.district === 'suq' ? 'Suq Abdel Rahman' : w.district === 'shata' ? 'Shata' : 'Other'} · ${w.type}</div>
+      <div class="map-result-tags">
+        ${w.specs.map(s => `<span class="map-result-tag">${s}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function focusMapLocation(id) {
+  const w = mapWorkshops.find(x => x.id === id);
+  if (!w || !map) return;
+  map.setView([w.lat, w.lng], 16);
+  const marker = mapMarkers.find(m => m.workshopId === id);
+  if (marker) marker.openPopup();
+}
+
+let currentFilter = 'all';
+let currentDistrict = 'all';
+
+function filterMap(type, el) {
+  currentFilter = type;
+  applyMapFilters();
+  updateFilterChips(el);
+}
+
+function filterDistrict(district, el) {
+  currentDistrict = district;
+  applyMapFilters();
+  updateFilterChips(el);
+}
+
+function applyMapFilters() {
+  let filtered = mapWorkshops.filter(w => {
+    if (currentFilter !== 'all' && w.type !== currentFilter) return false;
+    if (currentDistrict !== 'all' && w.district !== currentDistrict) return false;
+    return true;
+  });
+
+  mapMarkers.forEach(marker => {
+    const w = mapWorkshops.find(x => x.id === marker.workshopId);
+    if (filtered.includes(w)) {
+      marker.addTo(map);
+    } else {
+      map.removeLayer(marker);
+    }
+  });
+
+  renderMapResults(filtered);
+}
+
+function updateFilterChips(clicked) {
+  const parent = clicked.closest('.filter-row');
+  parent.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+  clicked.classList.add('active');
+}
+
+// Search
+if (document.getElementById('mapSearchInput')) {
+  document.getElementById('mapSearchInput').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+    const filtered = mapWorkshops.filter(w => 
+      w.name.toLowerCase().includes(search) ||
+      w.specs.some(s => s.includes(search))
+    );
+    renderMapResults(filtered);
+  });
+}
+
+// Initialize map when page loads
+window.addEventListener('load', initMap);
+</script>
+
+
+<!-- Chat JavaScript -->
+<script>
+// AI Artisan Responses (simulating Hassan El-Sayed)
+const hassanResponses = {
+  "craft": `Ah, my craft! *Yalla*, let me tell you. I work with solid beech and walnut — wood that breathes, that remembers the hand. When I carve a neo-classical panel, I start with the grain, never against it. The chisel must *sing* through the wood, not fight it. My son Ahmed — he's 22, apprenticing since he was 15 — he can now read the grain better than some masters twice his age. Every piece takes 2-3 weeks of hand-carving. No machines, just chisels, mallets, and patience.`,
+
+  "wood": `*Listen*, I'll show you the difference between my work and that **ablaqash sahh** (hollow plywood) they sell in the big city shops. Pick up one of my chairs — *feel* the weight. Solid wood is heavy, honest. Knock on it — you hear a deep, full sound, not that hollow *tok-tok* of cheap stuff. The grain flows like the Nile, continuous, never repeating. That's how you know it's real. I only use beech and walnut — wood that lasts 50, 100 years.`,
+
+  "price": `*Ah*, my friend, every piece has its own soul, its own price. A small carved side table might start around **5,000 EGP**, while a full neo-classical bedroom set — hand-carved, mother-of-pearl inlay, three months of work — could reach **50,000 EGP or more**. But come to the workshop, drink tea with me, see the pieces with your own eyes. Then we talk numbers like family, not like strangers in a market.`,
+
+  "workshop": `*Yalla*, yes! I offer a **hands-on workshop** — two hours, you try carving a simple arabesque motif. Tourists love it. Some discover they have talent they never knew! I provide the chisel, the wood, and the guidance. You provide the hands and the curiosity. Book it through the platform — "Carve Your Own Motif" — and come find me in Suq Abdel Rahman.`,
+
+  "shipping": `*Mafi mushkila* — no problem! The Damiture Tourism platform handles everything. They have a **verified badge** on my workshop, a **shipping calculator** that shows you exact costs to your door, and they hold payment safely until you receive your piece and smile. I've sent furniture to Germany, to the Gulf, even to America. Every piece arrived safe, every customer came back or sent their friends.`,
+
+  "story": `My story? *Yebni aleha* — we built on it, as we say. My father taught me that a carver doesn't just make furniture; he makes *heirlooms*. The chair I'm carving now? In thirty years, someone's grandchild will sit on it and say, "This came from Damietta." That thought keeps my hands steady at 52. My grandfather opened this workshop in 1962. The same chisels, the same techniques, the same love.`,
+
+  "default": `*Ahlan wa sahlan*! That's a great question. Come visit me in Suq Abdel Rahman — drink my tea, see my wood, watch my hands work. Every piece tells a story, and I'd love to tell you mine. You can book a visit through the Damiture Tourism platform. *Ma'a salama*, and see you soon, inshallah! ☕🪵`
+};
+
+function sendQuickQuestion(btn) {
+  const question = btn.textContent.trim();
+  document.getElementById('chatInput').value = question;
+  sendMessage();
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const message = input.value.trim();
+  if (!message) return;
+
+  // Add user message
+  addMessage(message, 'user');
+  input.value = '';
+
+  // Simulate typing delay
+  showTypingIndicator();
+
+  setTimeout(() => {
+    hideTypingIndicator();
+    const response = generateResponse(message);
+    addMessage(response, 'artisan');
+  }, 1500 + Math.random() * 1000);
+}
+
+function addMessage(text, sender) {
+  const container = document.getElementById('chatMessages');
+  const messageDiv = document.createElement('div');
+
+  if (sender === 'user') {
+    messageDiv.className = 'message user-message';
+    messageDiv.style.cssText = 'align-self: flex-end; max-width: 80%;';
+    messageDiv.innerHTML = `
+      <div style="background: var(--dark-brown); color: var(--white); padding: 1rem; border-radius: 12px 12px 4px 12px;">
+        <p style="font-size: 0.9rem; line-height: 1.6; margin: 0;">${text}</p>
+      </div>
+      <div style="font-size: 0.7rem; color: var(--muted-brown); margin-top: 0.3rem; text-align: right;">You · Just now</div>
+    `;
+  } else {
+    messageDiv.className = 'message artisan-message';
+    messageDiv.style.cssText = 'align-self: flex-start; max-width: 80%;';
+    messageDiv.innerHTML = `
+      <div style="background: var(--cream); padding: 1rem; border-radius: 12px 12px 12px 4px; border: 1px solid var(--border);">
+        <p style="font-size: 0.9rem; color: var(--dark-brown); line-height: 1.6; margin: 0;">${text}</p>
+      </div>
+      <div style="font-size: 0.7rem; color: var(--muted-brown); margin-top: 0.3rem; margin-left: 0.5rem;">Hassan · Just now</div>
+    `;
+  }
+
+  container.appendChild(messageDiv);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTypingIndicator() {
+  const container = document.getElementById('chatMessages');
+  const typingDiv = document.createElement('div');
+  typingDiv.id = 'typingIndicator';
+  typingDiv.style.cssText = 'align-self: flex-start; max-width: 80%;';
+  typingDiv.innerHTML = `
+    <div style="background: var(--cream); padding: 1rem; border-radius: 12px 12px 12px 4px; border: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem;">
+      <div style="width: 8px; height: 8px; background: var(--gold); border-radius: 50%; animation: typingBounce 1s infinite;"></div>
+      <div style="width: 8px; height: 8px; background: var(--gold); border-radius: 50%; animation: typingBounce 1s infinite 0.2s;"></div>
+      <div style="width: 8px; height: 8px; background: var(--gold); border-radius: 50%; animation: typingBounce 1s infinite 0.4s;"></div>
+      <span style="font-size: 0.8rem; color: var(--muted-brown); margin-left: 0.5rem;">Hassan is typing...</span>
+    </div>
+  `;
+  container.appendChild(typingDiv);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTypingIndicator() {
+  const indicator = document.getElementById('typingIndicator');
+  if (indicator) indicator.remove();
+}
+
+function generateResponse(message) {
+  const lowerMsg = message.toLowerCase();
+
+  if (lowerMsg.includes('craft') || lowerMsg.includes('carve') || lowerMsg.includes('technique') || lowerMsg.includes('work')) {
+    return hassanResponses.craft + '
+
+*Yalla*, book your visit through Damiture Tourism and see it with your own eyes! ☕';
+  }
+  if (lowerMsg.includes('wood') || lowerMsg.includes('solid') || lowerMsg.includes('plywood') || lowerMsg.includes('quality') || lowerMsg.includes('real')) {
+    return hassanResponses.wood + '
+
+Come test it yourself — knock on my wood, feel the weight. Book through Damiture Tourism! 🪵';
+  }
+  if (lowerMsg.includes('price') || lowerMsg.includes('cost') || lowerMsg.includes('how much') || lowerMsg.includes('expensive') || lowerMsg.includes('cheap')) {
+    return hassanResponses.price + '
+
+*Ahlan wa sahlan* — visit me and we'll find something perfect for your budget. Book now! 💰';
+  }
+  if (lowerMsg.includes('workshop') || lowerMsg.includes('try') || lowerMsg.includes('hands') || lowerMsg.includes('learn') || lowerMsg.includes('experience')) {
+    return hassanResponses.workshop + '
+
+Spots fill up fast — book "Carve Your Own Motif" on Damiture Tourism today! 🔨';
+  }
+  if (lowerMsg.includes('ship') || lowerMsg.includes('delivery') || lowerMsg.includes('send') || lowerMsg.includes('logistics') || lowerMsg.includes('transport')) {
+    return hassanResponses.shipping + '
+
+The platform protects you — verified badge, secure payment, tracked delivery. Book with confidence! 📦';
+  }
+  if (lowerMsg.includes('story') || lowerMsg.includes('father') || lowerMsg.includes('family') || lowerMsg.includes('history') || lowerMsg.includes('grandfather')) {
+    return hassanResponses.story + '
+
+Come hear more stories over tea — book your visit through Damiture Tourism! 📖';
+  }
+
+  return hassanResponses.default;
+}
+
+function toggleAI() {
+  const isEnabled = document.getElementById('aiToggle').checked;
+  const status = document.querySelector('.ai-toggle div');
+  if (isEnabled) {
+    status.innerHTML = '<span style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block;"></span> AI Artisan Assistant active';
+  } else {
+    status.innerHTML = '<span style="width: 8px; height: 8px; background: var(--warning); border-radius: 50%; display: inline-block;"></span> AI replies paused — Hassan will respond manually';
+  }
+}
+
+// Add typing animation CSS
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+  }
+`;
+document.head.appendChild(style);
+</script>
+
+
+<!-- Stories JavaScript -->
+<script>
+// Story Data
+const storiesData = {
+  hassan: {
+    title: "The Hands That Remember: Hassan El-Sayed",
+    category: "Meet the Artisan",
+    location: "Suq Abdel Rahman",
+    readTime: "5 min",
+    hero: "👨‍🔧",
+    color: "linear-gradient(135deg, #8B6914 0%, #D4A574 100%)",
+    content: `
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem;">
+        In a narrow alley off El-Nasr Street, where the air smells of cedar and the sound of mallets echoes against stone walls, Hassan El-Sayed sits cross-legged on a worn wooden bench. He is 52 years old, third-generation carver, and his hands — calloused, steady, surprisingly gentle — hold a chisel that his grandfather bought in 1962.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        "The wood speaks to you," Hassan says, not looking up from the neo-classical floral panel he is carving. "You must listen. If you force it, it breaks. If you rush it, it rebels." He taps the chisel lightly, and a curl of beech wood falls like a ribbon onto the sawdust-covered floor.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--gold); margin: 2rem 0;">
+        <p style="font-style: italic; color: var(--dark-brown); margin: 0; font-family: 'Playfair Display', Georgia, serif;">
+          "I don't just want a chair… I want the story of its maker."
+        </p>
+        <p style="font-size: 0.85rem; color: var(--muted-brown); margin: 0.5rem 0 0 0;">— Tourist Interview, IT1</p>
+      </div>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Hassan's workshop is small — perhaps 40 square meters — but every corner holds a story. On the wall, a black-and-white photograph shows his father, young and proud, standing beside a carved headboard that now sits in a palace in Riyadh. Below it, a shelf holds chisels of every size, some worn to half their original length. "A worn chisel is a trusted friend," Hassan smiles.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Three apprentices work beside him. One is his son, Ahmed, 22, who started at 15. "He can read the grain better than some masters twice his age," Hassan says with unmistakable pride. The other two are neighbourhood boys — one from a fishing family, one whose father drives a tuk-tuk — who came asking to learn and never left.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Process: From Sketch to Masterpiece</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        A typical neo-classical panel takes Hassan 2-3 weeks of full-time work. He begins with a pencil sketch on tracing paper, then transfers the design to the wood using charcoal. The rough cutting takes three days. The detailed carving — the flowers, the arabesques, the tiny leaves — takes ten. The final smoothing and preparation for finishing takes another three.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        "Every piece is a child," he says. "You raise it, you shape it, you send it into the world. And sometimes — *alhamdulillah* — the customer sends a photo years later, showing the piece in their home. That is the true payment."
+      </p>
+    `,
+    cta: {
+      text: "Visit Hassan's Workshop",
+      link: "#chat-expert",
+      icon: "👨‍🔧"
+    }
+  },
+  chair: {
+    title: "From Beech Tree to Bedroom: 47 Days",
+    category: "Journey of a Piece",
+    location: "Shata Furniture City",
+    readTime: "8 min",
+    hero: "🪑",
+    color: "linear-gradient(135deg, #6B2D2D 0%, #C9943E 100%)",
+    content: `
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem;">
+        Day 1: The timber arrives at El-Gomhouriya Market, Suq Abdel Rahman. It is beech, imported from Romania, stacked in rough planks that smell of forest and salt. Hassan runs his hand along the grain, feeling for knots, for cracks, for the hidden flaws that only a master can detect.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        "This plank," he says, selecting one from the middle of the stack, "this one will be a chair. I can see it already." The wood merchant, a man named Omar who has known Hassan for twenty years, nods. No haggling. No *simsar* (broker) interference. Just two men who understand wood.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Days 2-5: Seasoning and Preparation</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The plank is taken to Hassan's workshop, where it rests for four days. This is not idle time — the wood must acclimate to the workshop's humidity, or it will warp after carving. Hassan checks it daily with a moisture meter, a small digital device that seems out of place among his grandfather's hand tools.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Days 6-20: The Carving</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The design is a neo-classical floral motif, requested by a customer from Dubai. Hassan sketches it first, then begins the rough cut. His mallet strikes the chisel handle in a rhythm — *tok-tok-tok* — that has not changed in three generations. The apprentices sweep the sawdust continuously, but by noon it covers their shoes.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--gold); margin: 2rem 0;">
+        <p style="font-style: italic; color: var(--dark-brown); margin: 0; font-family: 'Playfair Display', Georgia, serif;">
+          "I want the customer to see how we work."
+        </p>
+        <p style="font-size: 0.85rem; color: var(--muted-brown); margin: 0.5rem 0 0 0;">— Artisan Interview, ART3</p>
+      </div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Days 21-35: Inlay and Finishing</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The carved panels are taken to Karim's inlay atelier, two streets away. Here, mother-of-pearl from the Red Sea is cut into hundreds of tiny shapes and fitted into the carved grooves. The work is so precise that Karim uses a magnifying glass, though he is only 35 and his eyes are still sharp.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Then to Al-Saeed Finishing House in Shata. The piece receives seven coats: primer, sealer, base colour, patina, gold leaf accents, protective lacquer, and final polish. Each coat must dry for 24 hours. The smell of lacquer fills the room — "perfumed air," the finishers call it.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Days 36-47: Quality Control and Delivery</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The finished piece is photographed from twelve angles for the platform's verification system. Hassan inspects it one final time, running his fingers along every curve. Then it is wrapped in foam, placed in a wooden crate, and shipped to Dubai via the platform's logistics partner. The customer will receive it in 14 days, with a certificate of authenticity and a handwritten note from Hassan.
+      </p>
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem; font-weight: 500;">
+        47 days. One chair. A lifetime of skill. This is Damietta.
+      </p>
+    `,
+    cta: {
+      text: "Book the Full Factory Trail",
+      link: "#itinerary",
+      icon: "🚶"
+    }
+  },
+  wood: {
+    title: "How to Spot Real Wood: A Tourist's Guide",
+    category: "Wood & Materials",
+    location: "El-Gomhouriya Timber Market",
+    readTime: "4 min",
+    hero: "🌲",
+    color: "linear-gradient(135deg, #4A7C59 0%, #8A7D74 100%)",
+    content: `
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem;">
+        You are standing in a Damietta workshop, surrounded by beautiful furniture, and you need to know: is this solid wood, or is it *ablaqash sahh* — hollow plywood with a thin veneer of real wood glued on top?
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Don't worry. The artisans of Damietta want you to know the difference. In fact, they are often more angry about fraud than you are. "It hurts all of us," says Hassan El-Sayed. "When a tourist buys fake wood and it breaks, they blame Damietta, not the cheat who sold it."
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Test 1: The Weight Test</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Pick up the piece. Solid beech or walnut is <strong>heavy</strong> — unexpectedly so. A solid wood dining chair might weigh 8-10 kilograms. A plywood chair of the same size weighs 3-4 kilograms. The difference is immediate and unmistakable.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--warning); margin: 2rem 0;">
+        <p style="font-weight: 600; color: var(--warning); margin: 0;">⚠️ Red Flag</p>
+        <p style="color: var(--dark-brown); margin: 0.5rem 0 0 0;">If the seller refuses to let you lift the piece, or makes excuses about why it's light, walk away. No simsar. No negotiation.</p>
+      </div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Test 2: The Knock Test</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Knock on the wood with your knuckles. Solid wood produces a <strong>deep, resonant sound</strong> — like knocking on a solid door. Plywood sounds hollow, tinny, almost metallic. Practice on a piece you know is solid, and the difference will become obvious.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Test 3: The Grain Test</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Look at the grain pattern. On solid wood, the grain is <strong>continuous and organic</strong> — it flows like a river, never repeating exactly. On veneered plywood, the grain pattern often repeats every few centimetres, because the same thin slice of wood is printed or glued onto the surface multiple times.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">Test 4: The Edge Test</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Look at the edge of the piece, where two surfaces meet. On solid wood, the grain continues naturally around the corner. On plywood, you may see layers — thin sheets glued together, or a different colour where the veneer ends and the cheap core begins.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--success); margin: 2rem 0;">
+        <p style="font-weight: 600; color: var(--success); margin: 0;">✓ The Damiture Guarantee</p>
+        <p style="color: var(--dark-brown); margin: 0.5rem 0 0 0;">Every workshop on our platform carries a Verified badge. We have inspected their wood sources, their techniques, and their finished pieces. If you spot ablaqash sahh on any of our verified artisans, report it immediately — we investigate within 24 hours.</p>
+      </div>
+    `,
+    cta: {
+      text: "Find Verified Wood Workshops",
+      link: "#directory",
+      icon: "🔍"
+    }
+  },
+  taarif: {
+    title: "The Lost Art of Taarif: Mother-of-Pearl Inlay",
+    category: "Heritage Techniques",
+    location: "Suq Abdel Rahman",
+    readTime: "6 min",
+    hero: "✨",
+    color: "linear-gradient(135deg, #C9943E 0%, #F5F0E8 100%)",
+    content: `
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem;">
+        In a small atelier off El-Fanar Street, Master Karim Hassan sits at a workbench covered in what looks like shattered moonlight. These are pieces of mother-of-pearl, harvested from the Red Sea, and he is fitting them into a tabletop with the patience of a man who has nowhere else to be.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        This is <strong>taarif</strong> — the ancient art of inlay that has defined Damietta furniture since the 18th century. When the Ottoman governor of Egypt commissioned a palace in Cairo, he sent to Damietta for craftsmen who could make wood shine like stars. They are still here.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Materials: From Sea to Workshop</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The mother-of-pearl arrives raw — rough, irregular, coated in sea residue. Karim's first task is cleaning: hours of soaking, scrubbing, and polishing until the surface reveals its true nature — iridescent, shifting between white and pale pink and sudden flashes of green.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        "Each shell is different," Karim says, holding one to the light. "This one has a flaw here — a dark spot. I will cut around it. The flaw becomes part of the design."
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Technique: 1,000 Cuts, One Table</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        A typical tabletop requires 800-1,200 individual pieces of mother-of-pearl. Each piece is cut by hand using a small saw with a blade thinner than a needle. The shapes follow the design: arabesques, geometric stars, floral vines, sometimes even Arabic calligraphy.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The wood surface is carved with shallow grooves — just deep enough to hold the pearl. Karim fits each piece using a tweezers and a magnifying glass, then fixes it with a traditional adhesive made from natural resins. The final step is polishing: weeks of rubbing with fine cloth and mineral oil until the surface is as smooth as glass.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--gold); margin: 2rem 0;">
+        <p style="font-style: italic; color: var(--dark-brown); margin: 0; font-family: 'Playfair Display', Georgia, serif;">
+          "Taarif is not decoration. It is conversation between wood and sea, between earth and water."
+        </p>
+        <p style="font-size: 0.85rem; color: var(--muted-brown); margin: 0.5rem 0 0 0;">— Master Karim Hassan</p>
+      </div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Decline and the Revival</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        In the 1990s, taarif nearly disappeared. Cheap plastic inlays from China flooded the market, and young craftsmen left for factory jobs in Shata. But in the last decade, something unexpected happened: tourists began asking for the real thing.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        "A German woman came last year," Karim recalls. "She said, 'I can buy plastic inlay in Frankfurt. I came to Damietta for the hands that make it.' That is why I am still here."
+      </p>
+    `,
+    cta: {
+      text: "Book Inlay Demonstration",
+      link: "#experiences",
+      icon: "✨"
+    }
+  },
+  diary: {
+    title: "Tuesday in Shata: A Day at Al-Saeed Finishing",
+    category: "Workshop Diaries",
+    location: "Shata Furniture City",
+    readTime: "7 min",
+    hero: "📖",
+    color: "linear-gradient(135deg, #3D2517 0%, #6B5B4F 100%)",
+    content: `
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem;">
+        6:00 AM. The sun is not yet up, but the finishing house is already warm. The Saeed family — three brothers, two cousins, and their father, who founded the workshop in 1987 — arrive one by one, carrying breakfast in plastic bags: falafel, tameya, sweet tea in thermoses.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The smell hits you first. Not unpleasant, but intense — a mixture of lacquer thinner, wood stain, and something else, something almost sweet. "That is the patina," says Mohammed, the eldest brother. "Forty years of patina. The walls themselves are finished."
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">7:00 AM: The Morning Inspection</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The pieces to be finished today arrive from carvers across the city. Each is inspected for flaws — cracks, uneven carving, knots that appeared overnight. "We do not fix the carver's mistakes," Mohammed says firmly. "We send them back. Our job is to make good work beautiful, not to hide bad work."
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Today there are twelve pieces: four chairs from Hassan El-Sayed, a bedroom set from a workshop in the old city, and a single spectacular cabinet from a master carver who works alone and accepts only three commissions per year.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">9:00 AM: The Sanding Room</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The first stage is sanding — seven grades of sandpaper, from coarse to finer than silk. The workers wear masks, but their forearms are covered in fine dust that sparkles in the light. "Beech dust is gold," jokes one of the cousins. "If we could sell it, we would be rich."
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">11:00 AM: The Staining Room</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The staining room is where the piece finds its colour. The Saeeds mix their own stains from traditional recipes — walnut hulls for brown, iron oxide for black, turmeric for a rare golden hue. The cabinet from the reclusive master is to be stained a deep mahogany, a colour that requires seventeen coats and three weeks of work.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--gold); margin: 2rem 0;">
+        <p style="font-style: italic; color: var(--dark-brown); margin: 0; font-family: 'Playfair Display', Georgia, serif;">
+          "The finishing room is where the piece finds its soul. We are not just painting wood. We are revealing what was already inside."
+        </p>
+        <p style="font-size: 0.85rem; color: var(--muted-brown); margin: 0.5rem 0 0 0;">— Mohammed Al-Saeed</p>
+      </div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">2:00 PM: The Gilding Room</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The gilding room is the most precious space in the workshop. The temperature is controlled to exactly 22 degrees Celsius. The humidity is kept at 45%. Here, genuine gold leaf — thinner than human hair, more expensive than gold jewellery — is applied to the carved details.
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The father, now 68, still does the gilding himself. "My hands shake a little," he admits, "but they know the work. A young man's hands are steady, but they do not know where to go."
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">5:00 PM: The Final Polish</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        By late afternoon, the pieces are lined up for final inspection. Mohammed walks among them like a general reviewing troops. He touches each one, runs his hand along every surface, holds it to the light from the window. "This one," he says, pointing to Hassan's smallest chair, "this one is ready."
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        The rejected pieces — two with uneven stain, one with a bubble in the lacquer — are marked for rework. There is no shouting, no blame. Just quiet notes on paper, and the understanding that tomorrow, the work will be better.
+      </p>
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem; font-weight: 500;">
+        6:00 PM. The workers leave, carrying the smell of lacquer on their clothes. The pieces remain, drying slowly in the warm air, becoming what they were meant to be.
+      </p>
+    `,
+    cta: {
+      text: "Book Finishing House Tour",
+      link: "#itinerary",
+      icon: "🏭"
+    }
+  },
+  modern: {
+    title: "Ahmed Fathy: Bringing Modern Lines to Damietta",
+    category: "Meet the Artisan",
+    location: "Shata Furniture City",
+    readTime: "5 min",
+    hero: "🎨",
+    color: "linear-gradient(135deg, #2C1A0F 0%, #C9943E 100%)",
+    content: `
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem;">
+        In a bright, white-walled workshop in Shata Furniture City, Ahmed Fathy measures a piece of oak with a digital caliper. The reading appears on a small screen: 45.02 millimetres. He frowns. "Too much. I need 45.00 exactly."
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Ahmed is 34, young by Damietta standards, and his workshop looks nothing like the dark, sawdust-filled rooms of Suq Abdel Rahman. The floor is concrete, not wood. The tools are a mix of hand chisels and CNC machines. The designs on his computer screen are Scandinavian minimalism — clean lines, light colours, no carving at all.
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Bridge Between Worlds</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        "I grew up in my uncle's workshop in the old city," Ahmed explains. "I learned to carve before I learned to write. But I also studied design in Cairo, and I lived in Copenhagen for two years. I saw how the world buys furniture now. They want clean, they want light, they want honest."
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        His solution: combine Damietta's legendary joinery — the hand-cut dovetails, the precise mortise-and-tenon joints — with modern aesthetics. The result is furniture that looks like it belongs in a Stockholm apartment but is built with techniques that are 300 years old.
+      </p>
+      <div style="background: var(--cream); padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--gold); margin: 2rem 0;">
+        <p style="font-style: italic; color: var(--dark-brown); margin: 0; font-family: 'Playfair Display', Georgia, serif;">
+          "The joinery is invisible. That is the point. You don't see the skill, but you feel it when you sit. The chair doesn't wobble. After ten years, it still doesn't wobble."
+        </p>
+        <p style="font-size: 0.85rem; color: var(--muted-brown); margin: 0.5rem 0 0 0;">— Ahmed Fathy</p>
+      </div>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Export Market</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Ahmed's primary market is Europe — Denmark, Germany, the Netherlands. He ships through the Damiture Tourism platform, which handles the logistics and the verified-badge documentation that European customers demand. "They want to know the wood is real, the labour is fair, and the craft is genuine. The platform gives them that."
+      </p>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        His biggest commission was a 200-piece order for a Copenhagen hotel — chairs, tables, beds, all in light oak with no carving, no inlay, just perfect joinery and a natural oil finish. The hotel owner visited Damietta twice before placing the order. "He wanted to see my hands work," Ahmed says. "Not just my portfolio."
+      </p>
+      <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 1.3rem; color: var(--dark-brown); margin: 2rem 0 1rem 0;">The Future</h3>
+      <p style="font-size: 1rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1.5rem;">
+        Ahmed is training two apprentices — both young women, which is still unusual in Damietta. "They have better fine motor control," he says simply. "And they ask questions my generation didn't ask."
+      </p>
+      <p style="font-size: 1.1rem; line-height: 1.8; color: var(--dark-brown); margin-bottom: 1.5rem; font-weight: 500;">
+        The future of Damietta, he believes, is not in choosing between tradition and modernity. It is in building bridges — between the chisel and the CNC machine, between the old city and the new, between the grandfather's workshop and the granddaughter's design studio.
+      </p>
+    `,
+    cta: {
+      text: "Visit Modern Lines Studio",
+      link: "#directory",
+      icon: "🎨"
+    }
+  }
+};
+
+function filterStories(category, btn) {
+  // Update button states
+  document.querySelectorAll('.story-filter-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = 'var(--white)';
+    b.style.color = 'var(--dark-brown)';
+    b.style.borderColor = 'var(--border)';
+  });
+  btn.classList.add('active');
+  btn.style.background = 'var(--gold)';
+  btn.style.color = 'var(--dark-brown)';
+  btn.style.borderColor = 'var(--gold)';
+
+  // Filter cards
+  const cards = document.querySelectorAll('.story-card');
+  cards.forEach(card => {
+    if (category === 'all' || card.dataset.category === category) {
+      card.style.display = 'block';
+      card.style.animation = 'fadeUp 0.5s ease-out';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+function openStoryModal(storyId) {
+  const story = storiesData[storyId];
+  if (!story) return;
+
+  const modal = document.getElementById('storyModal');
+  const content = document.getElementById('storyModalContent');
+
+  content.innerHTML = `
+    <div style="height: 300px; background: ${story.color}; position: relative; display: flex; align-items: center; justify-content: center; font-size: 6rem;">
+      ${story.hero}
+      <div style="position: absolute; bottom: 2rem; left: 2rem; right: 2rem;">
+        <div style="display: inline-block; background: var(--gold); color: var(--dark-brown); padding: 0.3rem 0.8rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600; margin-bottom: 1rem;">${story.category}</div>
+        <h1 style="font-family: 'Playfair Display', Georgia, serif; font-size: 2rem; color: var(--white); margin: 0; text-shadow: 0 2px 8px rgba(0,0,0,0.3);">${story.title}</h1>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.85rem; color: var(--white); text-shadow: 0 1px 4px rgba(0,0,0,0.3);">
+          <span>📍 ${story.location}</span>
+          <span>⏱ ${story.readTime} read</span>
+        </div>
+      </div>
+    </div>
+    <div style="padding: 2rem;">
+      ${story.content}
+      <div style="margin-top: 2rem; padding-top: 2rem; border-top: 2px solid var(--border); display: flex; gap: 1rem; align-items: center;">
+        <a href="${story.cta.link}" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 1rem 2rem; background: var(--gold); color: var(--dark-brown); text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.3s;">
+          <span>${story.cta.icon}</span> ${story.cta.text}
+        </a>
+        <button onclick="shareStory('${story.title}')" style="padding: 1rem 1.5rem; background: var(--light-cream); color: var(--dark-brown); border: 1.5px solid var(--border); border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s;">🔗 Share Story</button>
+      </div>
+    </div>
+  `;
+
+  modal.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeStoryModal() {
+  document.getElementById('storyModal').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+function shareStory(title) {
+  if (navigator.share) {
+    navigator.share({
+      title: title,
+      text: 'Read this story from Damiture Tourism - Furniture Tourism in Damietta',
+      url: window.location.href
+    });
+  } else {
+    alert('Link copied to clipboard! Share this story with friends.');
+  }
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeStoryModal();
+});
+
+// Close modal on background click
+document.getElementById('storyModal').addEventListener('click', function(e) {
+  if (e.target === this) closeStoryModal();
+});
+</script>
+
+
+<!-- Explore Damietta JavaScript -->
+<script>
+// Explore Filtering
+function filterExplore(category, card) {
+  // Update card styles
+  document.querySelectorAll('.explore-category-card').forEach(c => {
+    c.style.borderColor = 'var(--border)';
+    c.style.background = 'var(--cream)';
+  });
+  card.style.borderColor = 'var(--gold)';
+  card.style.background = 'var(--white)';
+
+  // Filter attractions
+  const attractions = document.querySelectorAll('.attraction-card');
+  attractions.forEach(a => {
+    if (category === 'all' || a.dataset.category === category) {
+      a.style.display = 'block';
+      a.style.animation = 'fadeUp 0.5s ease-out';
+    } else {
+      a.style.display = 'none';
+    }
+  });
+}
+
+// Add to Itinerary
+function addToItinerary(type) {
+  const itineraries = {
+    classic: [
+      { time: '9:00 AM', title: 'Furniture Workshop Tour', location: 'Suq Abdel Rahman', type: 'workshop' },
+      { time: '12:30 PM', title: 'Seafood Lunch at El-Fanar', location: 'Nile Corniche', type: 'food' },
+      { time: '2:30 PM', title: 'Felucca Ride', location: 'Damietta Nile Branch', type: 'nile' },
+      { time: '5:00 PM', title: 'Sunset Walk on Corniche', location: 'Damietta Promenade', type: 'nile' }
+    ],
+    family: [
+      { time: '10:00 AM', title: 'Shata Furniture City Showroom', location: 'Shata', type: 'showroom' },
+      { time: '11:30 AM', title: 'Kids Woodcraft Workshop', location: 'Shata', type: 'workshop' },
+      { time: '2:00 PM', title: 'Picnic at Ras El-Bar', location: 'Ras El-Bar Beach', type: 'nature' },
+      { time: '6:00 PM', title: 'Traditional Dinner at El-Limby', location: 'Nile Corniche', type: 'food' }
+    ]
+  };
+
+  const selected = itineraries[type];
+  alert(`✅ ${type === 'classic' ? 'Classic Damietta Day' : 'Family Weekend'} added to your itinerary!
+
+${selected.map(s => `• ${s.time} — ${s.title}`).join('
+')}
+
+Go to "My Tour" to see your full itinerary.`);
+
+  // Scroll to itinerary section
+  document.getElementById('itinerary').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Map Integration
+function showOnMap(location) {
+  const locations = {
+    corniche: { lat: 31.4167, lng: 31.8133, name: 'Damietta Corniche' },
+    felucca: { lat: 31.4200, lng: 31.8200, name: 'Felucca Dock' },
+    raselbar: { lat: 31.5000, lng: 31.8000, name: 'Ras El-Bar Beach' },
+    tabia: { lat: 31.4150, lng: 31.8100, name: 'El-Tabia Mosque' },
+    suqelbalah: { lat: 31.4180, lng: 31.8150, name: 'Suq El-Balah' },
+    elfanar: { lat: 31.4170, lng: 31.8140, name: 'El-Fanar Restaurant' },
+    ellimby: { lat: 31.4165, lng: 31.8135, name: 'El-Limby Cafe' },
+    manzala: { lat: 31.3000, lng: 32.0000, name: 'Lake Manzala' },
+    textile: { lat: 31.4190, lng: 31.8160, name: 'Textile Souk' },
+    sweets: { lat: 31.4185, lng: 31.8155, name: 'Damietta Sweets' }
+  };
+
+  const loc = locations[location];
+  if (loc && map) {
+    map.setView([loc.lat, loc.lng], 16);
+    L.marker([loc.lat, loc.lng]).addTo(map)
+      .bindPopup(`<b>${loc.name}</b><br>Leisure Attraction`)
+      .openPopup();
+
+    // Scroll to map
+    document.getElementById('discover').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function getDirections(location) {
+  const locations = {
+    corniche: 'Damietta+Corniche',
+    raselbar: 'Ras+El+Bar+Beach',
+    tabia: 'El+Tabia+Mosque+Damietta',
+    suqelbalah: 'Suq+El+Balah+Damietta',
+    ellimby: 'El+Limby+Cafe+Damietta',
+    textile: 'Damietta+Textile+Market',
+    sweets: 'Damietta+Sweets+Market'
+  };
+
+  const query = locations[location] || 'Damietta+Egypt';
+  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+}
+
+function bookExperience(experience) {
+  const experiences = {
+    felucca: 'Traditional felucca ride on the Damietta Nile branch',
+    manzala: 'Lake Manzala birdwatching tour at sunrise'
+  };
+
+  alert(`🎉 Booking Request Sent!
+
+Experience: ${experiences[experience] || 'General experience'}
+
+You will receive confirmation via WhatsApp within 30 minutes.
+
+Payment is held securely by Damiture Tourism until your experience is completed.`);
+}
+
+function bookTable(restaurant) {
+  const restaurants = {
+    elfanar: 'El-Fanar Restaurant — Nile-view seafood dining'
+  };
+
+  alert(`🍽️ Table Reservation Requested!
+
+${restaurants[restaurant] || 'Restaurant reservation'}
+
+You will receive SMS confirmation within 15 minutes.
+
+Special requests? Chat with the restaurant directly through the platform.`);
+}
+
+// Analytics tracking (simulated)
+function trackAttractionView(attractionId) {
+  console.log('Analytics: attraction_page_view', attractionId);
+}
+
+function trackDirectionsRequest(attractionId) {
+  console.log('Analytics: attraction_directions_requested', attractionId);
+}
+
+function trackLeisureStopAdded(routeType) {
+  console.log('Analytics: leisure_stop_added_to_route', routeType);
+}
+
+// Cross-link hover effects
+document.querySelectorAll('.explore-category-card').forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    card.style.transform = 'translateY(-4px)';
+    card.style.boxShadow = '0 8px 30px var(--shadow-hover)';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'translateY(0)';
+    card.style.boxShadow = 'none';
+  });
+});
+
+document.querySelectorAll('.attraction-card').forEach(card => {
+  card.addEventListener('mouseenter', () => {
+    card.style.transform = 'translateY(-4px)';
+    card.style.boxShadow = '0 8px 30px var(--shadow-hover)';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'translateY(0)';
+    card.style.boxShadow = 'none';
+  });
+});
+</script>
+
+</body>
+</html>
